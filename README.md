@@ -10,4 +10,4 @@ Run `node build.mjs` from this directory to regenerate the static case-study and
 
 Role and location, approved portrait, personal bio and story, project screenshots and missing case-study details or outcomes, employment and education, testimonials, credentials, personal collections, résumé, email, LinkedIn, and mentoring and call-booking destinations.
 
-GitHub supplies the documented project facts. Repository entries with sparse documentation use visible placeholders. The hero is original voxel artwork, and the World is a simplified rotating house with room routes. The contact layout uses configured booking and résumé destinations when provided.
+GitHub supplies the documented project facts. Repository entries with sparse documentation use visible placeholders. The hero is original voxel artwork, and the World is a full-screen guided voxel tour with 24 stops, camera controls, a room map, and direct room links. The contact layout uses configured booking and résumé destinations when provided.

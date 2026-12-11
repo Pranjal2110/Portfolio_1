@@ -1,0 +1,226 @@
+const palette = {
+  grass:'#526846', grassLight:'#65794d', lake:'#526f8a', path:'#938976',
+  plaster:'#b8aca0', timber:'#503932', roof:'#804838', glass:'#edc27c',
+  floor:'#9a6f53', wall:'#a99b8a', book:'#b95a53', green:'#799573',
+  stone:'#777c84', leaf:'#355444', wood:'#694a39'
+}
+
+function geometry() {
+  const boxes = []
+  const box = (x,y,z,w,h,d,c) => boxes.push({x,y,z,w,h,d,c:palette[c] ?? c})
+  return { boxes, box }
+}
+
+function exterior() {
+  const {boxes,box} = geometry()
+  box(-22,-1,-19,44,1,36,'grass')
+  for(let row=0;row<7;row++){
+    box(-32,row*.55-1,-30-row*1.7,65,1+row*.18,12,'#3f594c')
+    box(-31,row*.44-1,-19-row*1.1,7+row*.25,.7,32,'#476147')
+    box(22+row*.9,row*.42-1,-18-row*.8,8,.65,30,'#50664b')
+  }
+  for(let i=0;i<48;i++){
+    const x=-20+(i*5.37)%40,z=-15+(i*9.61)%30
+    if((x>-6&&x<6&&z>-5&&z<10)||(x>6&&z>0))continue
+    box(x,.004,z,.7,.035,.48,i%3?'#4b6042':'#596f47')
+  }
+  box(7,-.14,1,15,.18,17,'lake')
+  for(let i=0;i<15;i++) {
+    box(8+(i*13)%13,.02,2+(i*7.39)%14,1+(i%3),.015,.11,i%3?'#899fb0':'#b4bec5')
+  }
+  for(let i=0;i<20;i++) {
+    const x=-20+(i*7.71)%38
+    const z=i%2===0?-11-(i*2.1)%6:8+(i*3.7)%8
+    if(x>5&&z>0)continue
+    box(x,0,z,.24,1.55,.24,'wood')
+    box(x-.62,1.1,z-.62,1.45,1.34,1.45,'leaf')
+    box(x-.37,2.23,z-.42,.94,.66,.98,'green')
+  }
+  box(-1,.02,3.4,2.1,.05,9,'path')
+  box(7.2,.04,5,2.5,.17,1.4,'wood')
+  box(-5,0,-4,10,.25,8,'stone')
+  for(let floor=0;floor<2;floor++) {
+    const y=.25+floor*2.05
+    box(-5,y,-4,10,1.99,8,'plaster')
+    box(-5.04,y,-4.04,10.08,.28,8.08,'timber')
+    box(-5.04,y+1.74,-4.04,10.08,.26,8.08,'timber')
+    for(const x of [-4.3,-2.4,1.6,3.55]){
+      box(x,y+.58,4,1.04,.89,.07,'timber')
+      box(x+.08,y+.66,4.075,.88,.73,.035,'glass')
+      box(x+.48,y+.66,4.12,.08,.73,.025,'timber')
+    }
+    for(const z of [-3,-1,1.6])box(5,y+.6,z,.08,.82,1.03,'glass')
+    for(const x of [-5,-.15,4.76])box(x,y,4.03,.24,2,.16,'timber')
+  }
+  box(-.68,.25,4.07,1.36,1.76,.25,'wood')
+  box(-.31,.54,4.34,.62,.87,.05,'glass')
+  for(let level=0;level<8;level++) {
+    box(-5.6,4.32+level*.26,-4.57+level*.54,11.2,.28,9.14-level*1.08,level%2?'roof':'#714131')
+  }
+  box(3.2,4.33,-2.5,.62,2.58,.63,'stone')
+  for(let i=0;i<13;i++)box(-8+i*.9,.04,6,.58,.14,.54,'stone')
+  for(let i=0;i<12;i++) {
+    const x=-13+(i%4)*.75,z=2+Math.floor(i/4)*.72
+    box(x,0,z,.48,.17,.48,'grassLight')
+    box(x+.17,.17,z+.16,.16,.32,.16,i%2?'#c78662':'#d1b063')
+  }
+  return boxes
+}
+
+function interior(kind) {
+  const {boxes,box} = geometry()
+  box(-5,-.24,-4,10,.23,8,'floor')
+  for(let x=-5;x<5;x+=.45)box(x,.005,-4,.019,.012,8,'wood')
+  box(-5,0,-4,10,3.2,.18,'wall')
+  box(-5,0,-4,.18,3.2,8,'wall')
+  box(-4.8,0,-3.78,9.61,.23,.11,'wood')
+  box(-4.8,2.78,-3.78,9.61,.16,.11,'wood')
+  box(2.34,1.24,-3.78,1.8,1.4,.15,'timber')
+  box(2.48,1.37,-3.61,1.52,1.13,.06,'glass')
+  box(3.19,1.37,-3.53,.08,1.13,.04,'wood')
+  box(-2.5,.03,-1.85,4.8,.02,3.9,'#765758')
+  box(-2.28,.055,-1.63,4.36,.015,3.43,'#947069')
+  const table=(x,z,w=2.9)=> {
+    box(x,.89,z,w,.18,1.22,'wood')
+    for(const a of [x+.1,x+w-.23])for(const b of [z+.08,z+1.01])box(a,0,b,.14,.91,.14,'timber')
+  }
+  const chair=(x,z)=> {
+    box(x,.52,z,.62,.14,.58,'wood')
+    box(x,0,z,.12,.54,.12,'timber')
+    box(x+.49,0,z+.45,.12,.54,.12,'timber')
+    box(x,.68,z+.46,.62,.5,.1,'wood')
+  }
+  if(['teaching','research','story'].includes(kind)) {
+    box(-4.45,0,-3.55,5.2,2.57,.48,'wood')
+    for(let row=0;row<3;row++){
+      for(let n=0;n<19;n++)box(-4.31+n*.253,.19+row*.75,-3.05,.145+(n%3)*.025,.29+(n*3%7)*.041,.18,['book','green','stone','glass'][n%4])
+      box(-4.47,.10+row*.75,-3.65,5.26,.09,.86,'timber')
+    }
+    table(-1.65,-.2);chair(-.9,1.2)
+    box(-.25,1.08,.03,.64,.075,.45,'book')
+    box(-.22,1.16,.07,.56,.025,.37,'plaster')
+  } else if(['projects','lab','work','collaboration','mentor'].includes(kind)){
+    table(-2.6,-.8,4.2);chair(-.9,1.1);chair(.25,1.1)
+    box(-1.7,1.12,-.55,1.41,.95,.13,'timber')
+    box(-1.6,1.22,-.40,1.20,.75,.04,'#81a4a6')
+    box(-1.35,1.29,-.34,.63,.055,.02,'#3a535f')
+    box(-1.35,1.47,-.34,.81,.055,.02,'#3a535f')
+    box(-1.14,1.06,-.49,.24,.13,.29,'timber')
+    box(-.8,1.08,.06,.78,.05,.22,'stone')
+  } else if(kind==='music'){
+    box(-2.8,0,-2.2,4,.97,.58,'wood')
+    for(let i=0;i<26;i++)box(-2.74+i*.147,.97,-1.68,.127,.075,.35,'plaster')
+    for(let i=0;i<20;i++)if(i%7!==2&&i%7!==6)box(-2.62+i*.148,1.04,-1.69,.075,.075,.21,'timber')
+    chair(-.8,-.47)
+  } else if(kind==='photography'){
+    for(let i=0;i<4;i++) {
+      box(-4+i*1.36,1.04,-3.73,1.18,1.1,.12,'timber')
+      box(-3.91+i*1.36,1.14,-3.58,1,.9,.05,['lake','green','roof','stone'][i])
+    }
+    table(-1.6,-.52);box(-.71,1.07,-.20,.59,.38,.33,'stone')
+  } else {
+    table(-1.5,-.5);chair(-1,1);chair(.1,1)
+    box(-.42,1.07,-.13,1,.045,.79,'wood')
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++)box(-.39+i*.15,1.12,-.1+j*.12,.15,.02,.12,(i+j)%2?'timber':'plaster')
+    if(kind==='telescope'){
+      box(-.2,1.2,-.25,.15,.95,.15,'wood')
+      box(-.48,2.05,-.58,.78,.26,.97,'stone')
+    }
+  }
+  return boxes
+}
+
+const scenes = new Map([['outside',exterior()]])
+const faces = [
+  [[0,4,6,2],.60], [[1,3,7,5],.86], [[0,1,5,4],.55],
+  [[2,6,7,3],1.12], [[0,2,3,1],.69], [[4,5,7,6],.95]
+]
+const colors = new Map()
+function shade(color, amount) {
+  const key = color+amount
+  if(!colors.has(key)){
+    const n = parseInt(color.slice(1),16)
+    colors.set(key,'rgb('+[((n>>16)&255),((n>>8)&255),n&255].map(channel=>Math.min(255,Math.round(channel*amount))).join(',')+')')
+  }
+  return colors.get(key)
+}
+
+export function createScene(canvas) {
+  const ctx = canvas.getContext('2d')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  let mode='outside', day=false, frame=0
+  let camera={yaw:-.57,pitch:.36,zoom:.29,x:0,y:2.1,z:0}
+  let target={...camera}
+  function draw() {
+    const width = canvas.clientWidth, height = canvas.clientHeight
+    if(!width || !height)return
+    const pixelRatio = Math.min(devicePixelRatio,2)
+    if(canvas.width!==Math.round(width*pixelRatio)||canvas.height!==Math.round(height*pixelRatio)){
+      canvas.width=Math.round(width*pixelRatio);canvas.height=Math.round(height*pixelRatio)
+    }
+    ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0)
+    const sky=ctx.createLinearGradient(0,0,0,height)
+    sky.addColorStop(0,day?'#6c9cb7':'#111a32')
+    sky.addColorStop(1,day?'#bdc8aa':'#3a4a59')
+    ctx.fillStyle=sky;ctx.fillRect(0,0,width,height)
+    if(!day) {
+      ctx.fillStyle='#e5dfc5'
+      for(let i=0;i<71;i++){const s=i%11===0?2:1;ctx.fillRect((i*359.17)%width,(i*83.13)%(height*.6),s,s)}
+    }
+    const cos=Math.cos(camera.yaw), sin=Math.sin(camera.yaw)
+    const cp=Math.cos(camera.pitch), sp=Math.sin(camera.pitch)
+    const scale=Math.min(width/12,height/8)*camera.zoom
+    const project=(x,y,z)=>{
+      const dx=x-camera.x,dz=z-camera.z,dy=y-camera.y
+      const rx=dx*cos-dz*sin, rz=dx*sin+dz*cos
+      const depth=rz*cp+dy*sp
+      const perspective=1/Math.max(.48,1-depth*.015)
+      return [width/2+rx*scale*perspective,height*.53+(rz*sp-dy*cp)*scale*perspective,depth]
+    }
+    const polygons=[]
+    for(const b of scenes.get(mode)){
+      const vertices=Array.from({length:8},(_,i)=>project(b.x+(i&1?b.w:0),b.y+(i&2?b.h:0),b.z+(i&4?b.d:0)))
+      for(const [idx,light] of faces){
+        const points=idx.map(i=>vertices[i])
+        const [a,p,q]=points
+        if((p[0]-a[0])*(q[1]-a[1])-(p[1]-a[1])*(q[0]-a[0])>=0)continue
+        polygons.push({points,depth:points.reduce((sum,v)=>sum+v[2],0)/4,fill:shade(b.c,light*(day||b.c===palette.glass?1:.72))})
+      }
+    }
+    polygons.sort((a,b)=>a.depth-b.depth)
+    for(const {points,fill} of polygons){
+      ctx.beginPath();ctx.moveTo(points[0][0],points[0][1])
+      for(const [x,y] of points.slice(1))ctx.lineTo(x,y)
+      ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=fill;ctx.lineWidth=.6;ctx.stroke()
+    }
+  }
+  function render(){
+    frame=0
+    let moving=false
+    for(const key of Object.keys(camera)){
+      const delta=target[key]-camera[key]
+      if(!reducedMotion.matches&&Math.abs(delta)>.002){camera[key]+=delta*.17;moving=true}
+      else camera[key]=target[key]
+    }
+    draw()
+    if(moving)refresh()
+  }
+  function refresh(){if(!frame)frame=requestAnimationFrame(render)}
+  new ResizeObserver(refresh).observe(canvas)
+  return {
+    enter(stop){
+      mode=stop.scene??'outside'
+      if(!scenes.has(mode))scenes.set(mode,interior(mode))
+      const inside=mode!=='outside'
+      target={yaw:inside?-.63:-.57,pitch:inside?.36:.46,zoom:inside?.96:.55,x:0,y:inside?1.1:1.4,z:0,...stop.camera}
+      refresh()
+    },
+    orbit(dx,dy){
+      target.yaw+=dx
+      target.pitch=Math.max(.13,Math.min(.87,target.pitch+dy))
+      refresh()
+    },
+    zoom(factor){target.zoom=Math.max(.27,Math.min(1.45,target.zoom*factor));refresh()},
+    setDay(value){day=value;refresh()},
+  }
+}

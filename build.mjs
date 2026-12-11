@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { content } from './dist/content.js'
+import { content, tour } from './dist/content.js'
 
 const template = (await readFile('dist/index.html', 'utf8')).replace(/<title>.*?<\/title>/, '<title>Pranjal — Portfolio</title>')
 const esc = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
@@ -7,7 +7,7 @@ const pages = [
   ['portfolio','Selected work','Pranjal’s repositories and contributions from GitHub.'],
   ...content.projects.map(p => ['portfolio/'+p.slug,p.title,p.summary]),
   ['world',content.name+'’s World','An interactive voxel house and room directory.'],
-  ...content.rooms.map(r => ['world/'+r.slug,r.title,r.copy])
+  ...tour.filter(stop=>stop.slug).map(stop => ['world/'+stop.slug,stop.title,stop.notes.join(' ')])
 ]
 
 for (const [route,title,description] of pages) {
