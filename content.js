@@ -63,13 +63,32 @@ export const content = {
       url:'https://github.com/Pranjal2110/Anti-project-1', image:null
     }
   ],
-  rooms: [
-    {slug:'projects',title:'Projects',copy:'Browse Pranjal’s public repositories and contributions.',link:'/portfolio/'},
-    {slug:'research',title:'Study',copy:'Explore the process behind the work.',link:'/#ai'},
-    {slug:'teaching',title:'Library',copy:'Reading list to add.',link:'/#books'},
-    {slug:'photography',title:'Photography',copy:'Photo collection to add.',link:'/#photography'},
-    {slug:'chess',title:'Terrace',copy:'Personal interests to add.',link:'/#chess'},
-    {slug:'music',title:'Music room',copy:'Listening list to add.',link:'/#music'},
-    {slug:'telescope',title:'Telescope',copy:'Outside work details to add.',link:'/#world'}
-  ],
+
 }
+
+export const tour = [
+  {slug:'', title:'Arrival', zone:'Arriving', notes:['Welcome to Pranjal’s World. Follow the trail or open the map to choose a room.'], camera:{zoom:.29,pitch:.36,y:2.1}},
+  {slug:'front-door',title:'Front door',zone:'Arriving',notes:['Come down to the front door. Select Next to step inside.'],camera:{zoom:1.23,pitch:.17,y:1.35,z:3.3}},
+  {slug:'welcome',title:'Welcome',zone:'Inside',scene:'story',notes:['This house is a way to explore the work, process and personal sections of Pranjal’s portfolio.'],link:'/#story'},
+  {slug:'study',title:'The study',zone:'Inside',scene:'research',notes:['Start with the issue and trace the behavior before choosing a fix.'],link:'/#ai',camera:{yaw:-.25,zoom:1.11}},
+  {slug:'kitchen',title:'The kitchen',zone:'Inside',scene:'kitchen',notes:['Take a seat or pick another stop from the map.']},
+  {slug:'teaching',title:'The library',zone:'Inside',scene:'teaching',notes:['Look around the shelves. A personal reading list will be added here.'],link:'/#books'},
+  {slug:'research',title:'Research',zone:'Inside',scene:'research',notes:['A small reproduction makes a bug easier to explain and verify.'],link:'/#ai',camera:{yaw:-.92,zoom:1.06}},
+  {slug:'lab',title:'The lab',zone:'Inside',scene:'lab',notes:['The lab holds work in progress and experiments from GitHub.'],link:content.github,camera:{yaw:-.29}},
+  {slug:'collaborators',title:'Collaborators',zone:'Inside',scene:'collaboration',notes:['Testimonials and collaborator details are waiting to be added.'],link:'/#people',camera:{yaw:-.87}},
+  {slug:'mentorship',title:'Mentorship',zone:'Inside',scene:'mentor',notes:['Mentoring topics and a booking link can be added here.'],link:'/#mentorship'},
+  {slug:'at-work',title:'At work',zone:'Inside',scene:'work',notes:['Read about how Pranjal investigates, tests and documents changes.'],link:'/#ai',camera:{yaw:-.35,zoom:1.15}},
+  {slug:'projects',title:'Projects',zone:'Inside',scene:'projects',notes:['Open the portfolio to explore Pranjal’s repositories and contributions.'],link:'/portfolio/'},
+  {slug:'photography',title:'Photography',zone:'Inside',scene:'photography',notes:['The gallery frames are waiting for Pranjal’s photos.'],link:'/#photography'},
+  {slug:'music',title:'Music room',zone:'Inside',scene:'music',notes:['A piano sits against the wall. A personal listening list is still to add.'],link:'/#music'},
+  {slug:'favorite-music',title:'Favorite music',zone:'Inside',scene:'music',notes:['Record choices will appear when a listening list is supplied.'],link:'/#music',camera:{yaw:-.29,zoom:1.22}},
+  {slug:'telescope',title:'The telescope',zone:'Inside',scene:'telescope',notes:['Use the day and night switch to change the light.'],link:'/#world'},
+  {slug:'chess',title:'Chess',zone:'Inside',scene:'chess',notes:['A board is set up on the table.'],link:'/#chess',camera:{yaw:-.35,pitch:.58,zoom:1.15}},
+  {slug:'next-chapter',title:'Next chapter',zone:'Inside',scene:'story',notes:['Return to the website to get in touch.'],link:'/#contact',camera:{yaw:-.33}},
+  {slug:'garden',title:'The garden',zone:'Outside',notes:['Follow the stone path into the garden.'],camera:{x:-8,z:6,zoom:.94}},
+  {slug:'flowers',title:'Roses and sunflowers',zone:'Outside',notes:['Look down at the flowerbeds beside the path.'],camera:{x:-12,z:3,zoom:1.25,pitch:.55}},
+  {slug:'herbs',title:'Lavender and herbs',zone:'Outside',notes:['Turn the camera to see the beds from another side.'],camera:{x:-12,z:4,zoom:1.12,yaw:-.95}},
+  {slug:'kitchen-garden',title:'Kitchen garden',zone:'Outside',notes:['Walk the trail toward the trees and the lake.'],camera:{x:-11,z:5,zoom:.81,yaw:.37}},
+  {slug:'orchard',title:'The orchard',zone:'Outside',notes:['The trees line the far side of the meadow.'],camera:{x:-8,z:-10,zoom:.66,yaw:.34}},
+  {slug:'lake',title:'The lake',zone:'Outside',notes:['This is the last stop. Revisit a room from the map or return to the portfolio.'],camera:{x:11,z:8,zoom:.68,yaw:-.91}},
+]

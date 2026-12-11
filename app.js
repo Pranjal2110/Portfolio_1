@@ -1,4 +1,5 @@
-import { content as c } from './content.js'
+import { content as c, tour } from './content.js'
+import { bindWorld, worldMarkup, worldUrl } from './world.js'
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
 const main = document.querySelector('main')
@@ -6,7 +7,6 @@ const dialog = document.querySelector('dialog')
 const panel = document.querySelector('#panel-body')
 const [route, slug] = location.pathname.split('/').filter(Boolean)
 const urlFor = project => '/portfolio/' + project.slug + '/'
-const roomUrl = room => '/world/' + room.slug + '/'
 const link = (url, label, classes = '') => url
   ? `<a class="${classes}" href="${esc(url)}">${esc(label)}</a>`
   : `<span class="placeholder">${esc(label)} to add</span>`
@@ -19,7 +19,7 @@ const nav = c.nav.map(([name,id]) => link('/#'+id,name)).join('')
 const searchIndex = [
   ...c.projects.map(p => [p.title,p.summary,urlFor(p)]),
   ...c.nav.map(([name,id,desc]) => [name,desc,'/#'+id]),
-  ...c.rooms.map(r => [r.title,r.copy,roomUrl(r)]),
+  ...tour.map(stop => [stop.title,stop.notes.join(' '),worldUrl(stop)]),
   ['GitHub','Pranjal2110’s profile and repositories',c.github],
 ]
 function brand(subtitle) {
@@ -39,7 +39,7 @@ function photoGallery() {
 }
 function home() {
   const [first,second,third,fourth,last] = c.headline.map(esc)
-  return `<section class="hero" id="top"><div class="hero-art" style="--hero-image:url('${esc(c.hero)}')" aria-hidden="true"></div><h1>${first}<span class="green">${second}</span><br>${third.trimStart()}<span class="orange">${fourth}</span>${last}</h1><p class="intro">${esc(c.bio)}</p><div class="actions">${callTo('work','See my work','button primary')}${callTo('contact','Get in touch')}${callTo('resume','Get my résumé','text-link')}</div><button class="square theme" id="theme" aria-label="Switch to day" aria-pressed="false">☾</button></section>
+  return `<section class="hero" id="top"><div class="hero-art" style="--hero-image:url('${esc(c.hero)}')" aria-hidden="true"></div><h1>${first}<span class="green">${second}</span><br>${third.trimStart()}<br class="mobile-break"><span class="orange">${fourth}</span>${last}</h1><p class="intro">${esc(c.bio)}</p><div class="actions">${callTo('work','See my work','button primary')}${callTo('contact','Get in touch')}${callTo('resume','Get my résumé','text-link')}</div><button class="square theme" id="theme" aria-label="Switch to day" aria-pressed="false">☾</button></section>
   <section class="proof" id="proof"><div class="wrap"><dl class="stats"><div><dd>${c.projects.length}</dd><dt>Selected projects</dt></div><div><dd>${c.projects.filter(p=>p.type==='Open-source contribution').length}</dd><dt>Featured contributions</dt></div><div><dd>—</dd><dt>Experience to add</dt></div><div><dd>—</dd><dt>Location to add</dt></div></dl><h2>Where I build</h2><p>${link(c.github,'GitHub · Pranjal2110','chip')}</p></div></section>
   ${section('work','Work shaped by real constraints','Selected repositories and contributions from GitHub.',cards(c.projects,true)+'<p>'+link('/portfolio/','See all case studies','button')+'</p>')}
   ${section('why','Why work with me?','A closer look at the decisions behind the work.',`<div class="grid four">${c.process.map(([a,b])=>tile(a,b)).join('')}</div>`)}
@@ -60,10 +60,11 @@ function portfolio() {
   return `<article class="wrap publication">${link('/portfolio/','All case studies')}<h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p><div class="actions">${link(p.url,'View on GitHub','button primary')}${p.demo ? link(p.demo,'Open live demo','button') : ''}</div>${p.image ? `<button class="card project-image" data-project-image>${art(p)}</button>` : art(p)}<div class="detail">${heading('Context',p.context ?? 'Project context to add.')}${heading('Approach',p.approach ?? 'Implementation details to add.')}${heading('Outcome',p.outcome ?? 'Verified outcomes to add.')}</div></article>`
 }
 function world() {
-  const room = c.rooms.find(item=>item.slug === slug)
-  if (slug && !room) return notFound()
-  document.title = (room?.title ?? c.name+'’s World')+' — '+c.name
-  return `<div class="wrap publication"><h1>${esc(room?.title ?? c.name+'’s World')}</h1><p>${esc(room?.copy ?? 'Rotate the voxel house or choose a room to explore.')}</p><div class="world-view" tabindex="0" aria-label="Voxel house. Use arrow keys, drag, or use the rotation controls." id="world-view"><div class="scene"></div></div><div class="world-controls"><button class="button" data-turn="-15" aria-label="Rotate left">↶</button><button class="button" data-turn="15" aria-label="Rotate right">↷</button><button class="button" id="day-world" aria-pressed="false">Day / night</button>${room ? link(room.link,'Explore '+room.title,'button primary') : ''}</div><div class="grid four">${c.rooms.map(r=>`<a class="card tile" href="${roomUrl(r)}"><h3>${esc(r.title)}</h3><p>${esc(r.copy)}</p></a>`).join('')}</div></div>`
+  const stop = tour.find(item=>item.slug === (slug ?? ''))
+  if (!stop) return notFound()
+  document.body.classList.add('world-page')
+  document.title = stop.title+' — '+c.name+'’s World'
+  return worldMarkup()
 }
 function notFound() { return `<div class="wrap publication"><h1>Page not found</h1><p>${link('/','Return home')}</p></div>` }
 main.innerHTML = route === 'portfolio' ? portfolio() : route === 'world' ? world() : route ? notFound() : home()
@@ -153,30 +154,5 @@ function viewImage(image,title){show(`<h2>${esc(title)}</h2><img src="${esc(imag
 document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{const p=c.photos[Number(b.dataset.photo)];viewImage(p.image,p.title)})
 document.querySelector('[data-portrait]')?.addEventListener('click',()=>viewImage(c.portrait,'Portrait of '+c.name))
 document.querySelector('[data-project-image]')?.addEventListener('click',()=>viewImage(projectMeta.image,projectMeta.title))
-const worldView = document.querySelector('#world-view')
-if(worldView){
-  const scene = worldView.querySelector('.scene')
-  function cube(x,y,z,side,color){
-    return `<div class="voxel" style="--x:${x}px;--y:${y}px;--z:${z}px;--s:${side}px;--h:${side/2}px;--c:${color}"><i></i><i></i><i></i><i></i><i></i><i></i></div>`
-  }
-  const blocks = []
-  for(let x=-5;x<=5;x++)for(let z=-4;z<=4;z++)blocks.push(cube(x*24,54,z*24,24,(x+z)%3===0?'#667550':'#506749'))
-  for(let x=-3;x<=3;x++)for(let z=-2;z<=2;z++)for(let y=0;y<3;y++){
-    if(Math.abs(x)!==3 && Math.abs(z)!==2)continue
-    const fill = z===2 && x===0 && y<2 ? '#594232' : z===2 && Math.abs(x)===2 && y===1 ? '#d7ae66' : '#bb946d'
-    blocks.push(cube(x*24,30-y*24,z*24,24,fill))
-  }
-  for(let x=-4;x<=4;x++)for(let z=-3;z<=3;z++)blocks.push(cube(x*24,-48-(3-Math.abs(z))*18,z*24,25,'#8c4d3d'))
-  scene.innerHTML = blocks.join('')
-  let angle = Number(sessionStorage.getItem('world-angle') ?? -32)
-  function rotate(value){angle+=value;scene.style.transform=`rotateX(-23deg) rotateY(${angle}deg)`;sessionStorage.setItem('world-angle',String(angle))}
-  rotate(0)
-  document.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>rotate(Number(b.dataset.turn)))
-  worldView.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowLeft'?-15:15)}})
-  let pointer
-  worldView.onpointerdown=e=>{pointer=e.clientX;worldView.setPointerCapture(e.pointerId)}
-  worldView.onpointermove=e=>{if(pointer!==undefined){rotate((e.clientX-pointer)*.52);pointer=e.clientX}}
-  worldView.onlostpointercapture=()=>{pointer=undefined}
-  document.querySelector('#day-world').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(worldView.classList.toggle('day')))
-}
+bindWorld({show,search})
 if(location.hash) requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())
