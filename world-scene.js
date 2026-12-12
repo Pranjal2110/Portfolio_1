@@ -69,7 +69,13 @@ function exterior() {
 
 function interior(kind) {
   const {boxes,box} = geometry()
-  box(-5,-.24,-4,10,.23,8,'floor')
+  // Split large surfaces so their faces stay in depth order as the visitor moves.
+  for(let row=0;row<16;row++)for(let col=0;col<5;col++){
+    box(-5+col*2,-.18,-4+row*.5,1.99,.18,.49,['#b18158','#b78b66','#a87a57'][(row+col)%3])
+    box(-5+col*2,3.24,-4+row*.5,1.99,.12,.49,['#9c704a','#ad8055','#946841'][(row+col)%3])
+  }
+  box(4.94,0,-4,.12,3.25,8,'wall')
+  box(-5,0,3.93,10,3.25,.15,'wall')
   for(let x=-5;x<5;x+=.45)box(x,.005,-4,.019,.012,8,'wood')
   box(-5,0,-4,10,3.2,.18,'wall')
   box(-5,0,-4,.18,3.2,8,'wall')
@@ -108,6 +114,11 @@ function interior(kind) {
       box(x+.06,2.71,-3.57,.77,.37,.04,'#d9bd91')
       box(x+.11,2.76,-3.52,.67,.27,.02,['lake','leaf','roof','stone'][n])
     }
+    box(.96,1.1,-3.55,3.66,1.56,.11,'wood')
+    box(1.05,1.18,-3.42,3.47,1.39,.055,'#364c46')
+    for(let i=0;i<6;i++)box(1.27,2.32-i*.15,-3.35,1.28+(i%3)*.47,.022,.018,'#ccceb8')
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++)
+      box(1.48+i*.56,.092,-1.39+j*.52,.26,.012,.25,'#d4a074')
     // A second bookcase follows the return wall.
     box(-4.72,0,-2.76,.35,2.42,3.65,'wood')
     for(let row=0;row<3;row++){
@@ -192,10 +203,27 @@ export function createScene(canvas) {
     const cos=Math.cos(camera.yaw), sin=Math.sin(camera.yaw)
     const cp=Math.cos(camera.pitch), sp=Math.sin(camera.pitch)
     const scale=Math.min(width/12,height/8)*camera.zoom
+    const indoor=mode!=='outside'
+    const lens=Math.max(height*.69,width*.55)*camera.zoom
+    const screen=([x,y,depth])=>[width/2+x*lens/(-depth),height*.49-y*lens/(-depth),depth]
+    function clipNear(vertices){
+      const clipped=[]
+      let prev=vertices.at(-1)
+      for(const curr of vertices){
+        if((prev[2]<-.09)!==(curr[2]<-.09)){
+          const t=(-.09-prev[2])/(curr[2]-prev[2])
+          clipped.push([prev[0]+t*(curr[0]-prev[0]),prev[1]+t*(curr[1]-prev[1]),-.09])
+        }
+        if(curr[2]<-.09)clipped.push(curr)
+        prev=curr
+      }
+      return clipped
+    }
     const project=(x,y,z)=>{
       const dx=x-camera.x,dz=z-camera.z,dy=y-camera.y
       const rx=dx*cos-dz*sin, rz=dx*sin+dz*cos
       const depth=rz*cp+dy*sp
+      if(indoor)return [rx,dy*cp-rz*sp,depth]
       const perspective=1/Math.max(.48,1-depth*.015)
       return [width/2+rx*scale*perspective,height*.53+(rz*sp-dy*cp)*scale*perspective,depth]
     }
@@ -203,10 +231,12 @@ export function createScene(canvas) {
     for(const b of scenes.get(mode)){
       const vertices=Array.from({length:8},(_,i)=>project(b.x+(i&1?b.w:0),b.y+(i&2?b.h:0),b.z+(i&4?b.d:0)))
       for(const [idx,light] of faces){
-        const points=idx.map(i=>vertices[i])
+        const face=idx.map(i=>vertices[i])
+        const points=indoor?clipNear(face).map(screen):face
+        if(points.length<3)continue
         const [a,p,q]=points
         if((p[0]-a[0])*(q[1]-a[1])-(p[1]-a[1])*(q[0]-a[0])>=0)continue
-        polygons.push({points,depth:points.reduce((sum,v)=>sum+v[2],0)/4,fill:shade(b.c,light*(day||mode!=='outside'||b.c===palette.glass?1:.72))})
+        polygons.push({points,depth:points.reduce((sum,v)=>sum+v[2],0)/points.length,fill:shade(b.c,light*(day||mode!=='outside'||b.c===palette.glass?1:.72))})
       }
     }
     polygons.sort((a,b)=>a.depth-b.depth)
@@ -235,11 +265,22 @@ export function createScene(canvas) {
       if(!scenes.has(mode))scenes.set(mode,interior(mode))
       const inside=mode!=='outside'
       target={yaw:inside?.23:-.57,pitch:inside?.18:.46,zoom:inside?1.62:.55,x:0,y:inside?1.38:1.4,z:inside?-1.4:0,...stop.camera}
+      if(inside){
+        Object.assign(target,{x:1.35,z:3.65,y:1.68,yaw:.25+(stop.camera?.yaw??0)*.35,pitch:.09,zoom:.94})
+        camera={...target}
+      }
+      refresh()
+    },
+    walk(forward,side){
+      if(mode==='outside')return
+      const c=Math.cos(target.yaw),s=Math.sin(target.yaw)
+      target.x=Math.max(-4.4,Math.min(4.5,target.x+side*c-forward*s))
+      target.z=Math.max(-3.05,Math.min(3.8,target.z-side*s-forward*c))
       refresh()
     },
     orbit(dx,dy){
       target.yaw+=dx
-      target.pitch=Math.max(.13,Math.min(.87,target.pitch+dy))
+      target.pitch=Math.max(mode==='outside'?.13:-.6,Math.min(.87,target.pitch+dy))
       refresh()
     },
     zoom(factor){target.zoom=Math.max(.27,Math.min(mode==='outside'?1.45:2.6,target.zoom*factor));refresh()},
