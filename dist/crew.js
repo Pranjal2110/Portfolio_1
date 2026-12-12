@@ -30,7 +30,7 @@ const SITES = [
   sectionJobs('story','Story',[['.story-scenes > *','road'],['.tile','prose'],['[data-portrait]','paint']]),
   sectionJobs('world','Outside work',[['.tile','plate'],['#house','panel']]),
   sectionJobs('mentorship','Mentorship',[['.vignette','paint'],['.placeholder','prose'],['.button','fit']]),
-  sectionJobs('contact','Contact',[['#resume','panel'],['.contact-links a','fit']]),
+  sectionJobs('contact','Contact',[['#resume','panel']]),
   ['footer','Footer',[['.wrap > h3,.wrap > p','carry'],['nav a','fit']]]
 ];
 // Additional evidence, room links and process details are independently inspected.
@@ -278,10 +278,44 @@ const finish = (u) => { if (u.job) u.job.stop(); else if (u.state === 'pending')
 
 // Pranjal supervises as the crew works: he goes to whatever is under way in the window and watches it, confirms each finished element with a quick look and a tick, and when nothing in view is left he gives one last confirm and parks on top of the agents
 const floor = () => scrollY + innerHeight - 8;   // the bottom of the window, where he stops
+// Earliest inspection beats, in milliseconds from entering the section.
+const checkBeats = {
+  'Proof':[900,1550,3690], 'Work':[130], 'Why me':[1160,1750],
+  'People':[1130,1840,2730], 'How I work':[680,1470,2560,3490],
+  'Experience':[2920], 'Tools':[1210,2100], 'Story':[1340,2910,3500],
+  'Outside work':[1550,2800], 'Mentorship':[860,1440],
+  'Contact':[2200,2980,13950], 'Footer':[1020,2130,2900]
+};
+let currentVisit;
+function updateVisit(){
+  const band=[...document.querySelectorAll('main > section,footer')].find(el=>{
+    const rect=el.getBoundingClientRect();
+    return rect.top<=innerHeight*.23 && rect.bottom>innerHeight*.23;
+  });
+  if(band!==currentVisit?.band) currentVisit={band,start:performance.now(),checks:0};
+}
+addEventListener('scroll',updateVisit,{passive:true});
+async function waitForCheck(unit){
+  updateVisit();
+  const visit=currentVisit;
+  const beats=checkBeats[unit.site.name];
+  if(!beats || !visit?.band?.contains(unit.el))return;
+  const due=visit.start+(beats[visit.checks++]??0);
+  if(due-performance.now()>160){
+    const worker=team.find(member=>member.task?.site===unit.site && member.inYard);
+    boss.say(worker?'Watching '+NAME[worker.role]:'Inspecting the '+THING[unit.kind],'thinking');
+    boss.pose('idle');
+  }
+  while(mode==='build' && !over && currentVisit===visit && onScreen(unit.el)){
+    const remaining=due-performance.now();
+    if(remaining<=0)return;
+    await new Promise(resolve=>setTimeout(resolve,Math.min(remaining,80)));
+  }
+}
 async function supervise() {
   if (checking) return; checking = true; const j = new Job(true), run = { step: 0, steps: 1 }; boss.state = 'busy';
   while (!over && mode === 'build') { await boss.homing;
-    if (queue.length) { const u = queue.shift(); if (!u || !onScreen(u.el)) continue; const r = box(u.el), rush = 1 + queue.length * .5, x = clamp(r.x2 - 16, r.x + 8, innerWidth - 40), y = Math.min(r.y2, floor(x)); boss.toYard(); boss.docked = false; run.steps = run.step + queue.length + 2; boss.task = run; boss.say('Confirming');
+    if (queue.length) { const u = queue.shift(); if (!u || !onScreen(u.el)) continue; const checkShift=shift; await waitForCheck(u); if(checkShift!==shift || over || mode!=='build' || !onScreen(u.el)) continue; const r = box(u.el), rush = 1 + queue.length * .5, x = clamp(r.x2 - 16, r.x + 8, innerWidth - 40), y = Math.min(r.y2, floor(x)); boss.toYard(); boss.docked = false; run.steps = run.step + queue.length + 2; boss.task = run; boss.say('Confirming');
       await boss.walk(j, x, y, { ms: Math.min(150, Math.hypot(x - boss.x, y - boss.y) / (PACE * 3)) / rush }); boss.pose('work'); tick(j, r); await j.wait(Math.max(30, 80 / rush)); continue; }
     const mid = scrollY + innerHeight / 2, open = units.filter(u => u.state === 'building' && onScreen(u.el)); if (!open.length) break;
     const live = open.filter(u => u.crew[0]?.inYard).sort((a, b) => Math.abs(box(a.el).cy - mid) - Math.abs(box(b.el).cy - mid))[0]; if (!live) { await j.wait(250); continue; }   // its agent is still reading on the rail: he waits for it to reach the work
@@ -305,7 +339,16 @@ function dispatch() {
 // One last confirm for everything in view, light and brief, then he goes back to his place on top of the agents
 async function signOff() { reviewing = true; patch = []; const g = shift, j = new Job(true); await boss.homing; if (g !== shift) return; boss.state = 'busy'; boss.task = null; boss.pose('cheer'); boss.hop(); boss.say('Approved', 'done'); await j.wait(640); boss.say('Supervising'); boss.pose('idle'); boss.state = 'free'; if (g !== shift) return; reviewing = false; await boss.home(); dispatch(); }
 // while they wait, Pranjal says what is next, on his own label above the row
-function nextUp() { if (mode !== 'build' || finished || !boss.docked || boss.state !== 'free' || reviewing) return; const site = team.every(b => b.docked) && sites.find(s => s.units.some(u => !isDone(u))), text = site ? 'Next: ' + site.name : 'Supervising'; if (boss.tag?.children[1].textContent !== text) { boss.task = null; boss.say(text, site ? 'thinking' : ''); } }
+function nextUp() {
+  // Keep the supervisor at the Contact rail through the final review beat.
+  if(currentVisit?.band?.id==='contact' && performance.now()-currentVisit.start<15168){
+    if(!currentVisit.handoffTimer){
+      const visit=currentVisit;
+      visit.handoffTimer=setTimeout(()=>{if(currentVisit===visit)nextUp()},Math.ceil(15168-performance.now()+visit.start));
+    }
+    return;
+  }
+  if (mode !== 'build' || finished || !boss.docked || boss.state !== 'free' || reviewing) return; const site = team.every(b => b.docked) && sites.find(s => s.units.some(u => !isDone(u))), text = site ? 'Next: ' + site.name : 'Supervising'; if (boss.tag?.children[1].textContent !== text) { boss.task = null; boss.say(text, site ? 'thinking' : ''); } }
 // the whole page is done: only now may they go
 async function clockOff(pose) {
   const g = ++shift; finished = true; team.forEach(b => b.say('')); await Promise.all(crew.map(b => b.docked ? null : b.home())); if (g !== shift) return;
@@ -394,7 +437,7 @@ async function start() {
   rail.addEventListener('click', (e) => { const f = e.target.closest('.crew-bot'); if (!f) return; f.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); f.style.pointerEvents = ''; under?.click(); });   // a click goes through to the page
   document.body.append(yard); document.body.append(rail);
   root.style.setProperty('--crew-frame', FRAME + 'px'); align(); rail.append(plank); TEAM.forEach((r, i) => team.push(figure(r, i))); boss = figure('supervisor', TEAM.length); crew = [...team, boss];
-  root.classList.add('crew-on'); setInterval(keep, 100); const vh = innerHeight, late = scrollY > 32;
+  root.classList.add('crew-on'); setInterval(keep, 100); const vh = innerHeight, late = !covered;
   for (const u of units) { if (saved.includes(u.id) || mode === 'live') { u.state = mode === 'live' ? 'settled' : 'built'; u.counted = u.layers; continue; } const r = u.el.getBoundingClientRect(); if (r.bottom < 0 || (late && r.top < vh)) { u.counted = u.layers; continue; } if (u.kind === 'portrait' && u.el.querySelector('img') && !u.el.querySelector('img').complete) { u.counted = u.layers; continue; } u.state = 'pending'; hide(u); }   // a portrait still loading stays as it is: holding it back would hold back the largest paint
   sign.hidden = false; paint(); progress(); away(); if (mode === 'build') boss.say('Supervising');
   if (units.every(isDone)) { finished = true; plank.hidden = true; crew.forEach(b => { b.el.hidden = true; b.gone = true; b.state = 'away'; }); }
