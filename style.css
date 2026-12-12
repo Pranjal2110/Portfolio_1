@@ -293,3 +293,29 @@ header{position:absolute;z-index:5;left:0;right:0;top:14px;display:flex;align-it
 @keyframes preview-focus{0%,4%,86%,100%{transform:none}22%,75%{transform:scale(1.035)}}
 @keyframes preview-beat{0%,9%,60%,100%{filter:none}19%,40%{filter:brightness(1.23)}}
 .build-details{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 18px;margin-top:24px}.build-details h3{flex-basis:100%;margin:0}.build-details p{margin:0}.build-details>a,.build-details>span:not(.build-illustration){border:1px solid var(--line);padding:6px 10px}.build-details a{color:var(--leaf)}.build-details article{width:min(100%,320px);padding:16px;border-top:1px solid var(--line)}.build-details article p{margin-top:8px}.build-illustration{display:block;width:144px;height:140px;background-size:auto 140px;background-repeat:no-repeat;image-rendering:pixelated}
+@media(min-width:1024px){
+ #contact{padding-block:160px 96px}
+ #contact .heading{position:relative;margin-bottom:0;min-height:304px}
+ #contact .heading h2{font-size:48px;line-height:1}
+ #contact .heading p{max-width:540px;margin-top:16px;line-height:1.55}
+ #contact .heading .build-details{position:absolute;right:10%;top:40px;margin:0}
+ #contact .heading .build-illustration{height:188px;width:217px;background-size:auto 188px}
+ #contact .contact-grid{display:block}
+ #contact #resume{min-height:630px;max-width:890px;margin-inline:auto}
+ #contact .contact-links{margin-top:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:transparent;border:0;box-shadow:none;padding:0}
+ #contact .contact-links h3{grid-column:1/-1;font-size:16px;margin:0}
+ #contact .contact-links :is(a,.placeholder){display:flex;align-items:center;min-height:56px;border-top:1px solid var(--line)}
+}
+@media(min-width:1024px){
+ main>.band{padding-block:160px}
+ main>.band .heading h2{font-size:48px;line-height:1;max-width:22ch}
+ main>.band .heading p{margin-top:16px;font-size:20px;line-height:32px;max-width:52ch}
+ #why .grid.four,#people .build-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+ #why .tile{min-height:250px}
+ #people .build-details>span{min-height:180px;display:grid;align-content:center}
+ #experience .build-details{display:grid;gap:20px;max-width:760px}
+ #experience .build-details>a{padding:36px 28px;line-height:1.6}
+ #mentorship .build-details{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin:40px 0}
+ #mentorship .build-details h3{grid-column:1/-1}
+ #contact .heading h2{line-height:48px}
+}

@@ -52,6 +52,9 @@ export function addBuildDetails(){
     const project=projects.filter(p=>p.approach)[index]
     row('#mentorship .wrap',[title(name),copy(description),part('span','plate',project.title),copy(project.summary),link('Read the case study',caseUrl(project))])
   }
-  row('#contact .wrap',[paint('mentoring'),link('Project inquiries',github),link('View projects','/portfolio/'),link('About Pranjal','/#story')])
+  row('#contact .heading',[paint('mentoring')])
+  const destinations=document.querySelector('#contact .contact-links')
+  for(const node of destinations.querySelectorAll('a,.placeholder'))node.dataset.buildJob='fit'
+  destinations.append(link('View projects','/portfolio/'))
   row('footer .wrap',projects.slice(0,5).map(p=>link(p.title,caseUrl(p),'carry')))
 }
