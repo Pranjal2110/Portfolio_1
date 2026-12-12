@@ -17,14 +17,21 @@ const SKIP = 'dialog, script, style, noscript, .px-sr', rate = window.__crewTemp
 
 // Writing is off the page until its articles are out (site/pages/index.json writing.hidden); its line was ['#writing', 'Writing', [['.px-part-head h2', 'heading'], ['.px-part-head .px-lede', 'prose'], ['.px-perch', 'paint'], ['.px-stack', 'wall']]], after '#people', before '#ai'.
 // The page, section by section, in order: [section, its name, [what, how it is built, parts inside it that wait for their own moment]]. Anything not listed simply stays built.
+const sectionJobs = (id,name,jobs) => ['#'+id,name,[['.heading h2','heading'],['.heading p','prose'],...jobs]];
 const SITES = [
-  ['#top','Home',[['h1','headline'],['.intro','prose'],['.actions > *','fit']]],
+  ['header, #top','Home',[['.brand,nav,.tools','fit'],['h1','headline'],['.intro','prose'],['.actions > *','fit'],['.hero-art','paint']]],
   ['#proof','Proof',[['.stats > div','plate'],['h2','heading'],['.chip','carry']]],
-  ...Array.from(document.querySelectorAll('section.band'), section => [
-    '#'+section.id, section.querySelector('h2')?.textContent || section.id,
-    [['.heading h2','heading'],['.heading p','prose'],['.project-card','wall'],['.tile','plate'],['.entry','chalk'],['.contact-box','panel'],['.placeholder','prose']]
-  ]),
-  ['footer','Footer',[['h3','heading'],['nav a','fit']]]
+  sectionJobs('work','Work',[['.project-card','wall'],['.button','fit']]),
+  sectionJobs('why','Why me',[['.tile','hoist']]),
+  sectionJobs('people','People',[['.tile','pump'],['.placeholder','prose']]),
+  sectionJobs('ai','How I work',[['.process-steps li','plug'],['.contact-box','panel'],['#built-with-ai','heading'],['#built-with-ai + p a','belt']]),
+  sectionJobs('experience','Experience',[['.entry','chalk'],['.text-link','fit']]),
+  sectionJobs('skills','Tools',[['.tile:first-child','carry'],['.tile:not(:first-child)','hang']]),
+  sectionJobs('story','Story',[['.story-scenes > *','road'],['.tile','prose'],['[data-portrait]','paint']]),
+  sectionJobs('world','Outside work',[['.tile','plate'],['#house','panel']]),
+  sectionJobs('mentorship','Mentorship',[['.vignette','paint'],['.placeholder','prose'],['.button','fit']]),
+  sectionJobs('contact','Contact',[['#resume','panel'],['.contact-links a','fit']]),
+  ['footer','Footer',[['h3,p','carry'],['nav a','fit']]]
 ];
 const ROLES = { headline: ['set', 'edit'], heading: ['set', 'edit'], prose: ['edit', 'set'], fit: ['fit', 'rig', 'mason'], plate: ['rig', 'mason', 'fit'], carry: ['rig', 'fit', 'mason'], paint: ['paint', 'edit'], portrait: ['paint', 'edit'], wall: ['mason', 'rig'], plug: ['fit', 'rig'], belt: ['rig', 'mason'], hoist: ['rig', 'mason'], pump: ['rig', 'fit'], plant: ['survey', 'fit'], road: ['mason', 'rig'], chalk: ['paint', 'edit'], hang: ['fit', 'rig'], panel: ['mason', 'rig'], sky: ['paint', 'edit'] };
 
@@ -198,7 +205,7 @@ const tick = (j, r) => { hear('stamp', r.x2); const t = prop('crew-check', r.x2 
 const contentBox = (el) => { const r = box(el), cs = getComputedStyle(el), l = parseFloat(cs.paddingLeft) || 0, t = parseFloat(cs.paddingTop) || 0, w = r.w - l - (parseFloat(cs.paddingRight) || 0), h = r.h - t - (parseFloat(cs.paddingBottom) || 0); return { x: r.x + l, y: r.y + t, w, h, x2: r.x + l + w, y2: r.y + t + h }; };
 // crop marks and a sticky note open the section; pencil lines rule its real columns, then the surveyor blocks out what goes where
 async function blockOut(j, b, site) { if (site.blocked || !site.units.length) return; site.blocked = true; trail.push('block:' + site.name);
-  const u = site.units.find(v => v.near && v.el.closest('section')) || site.units.find(v => v.near) || site.units[0], sec = u.el.closest('section, header, footer') || document.body, wrap = sec.querySelector(':scope > .folio-wrap') || sec, c = contentBox(wrap), m = 16, mark = (list, cls, ...a) => { const p = inked(prop(cls, ...a), wrap); list.push(p); return p; };
+  const u = site.units.find(v => v.near && v.el.closest('section')) || site.units.find(v => v.near) || site.units[0], sec = u.el.closest('section, header, footer') || document.body, wrap = sec.querySelector(':scope > .wrap') || sec, c = contentBox(wrap), m = 16, mark = (list, cls, ...a) => { const p = inked(prop(cls, ...a), wrap); list.push(p); return p; };
   const marks = site.marks = [], rules = site.rules = [], crop = mark(marks, 'crew-crop', c.x - m, c.y - m, c.w + m * 2, c.h + m * 2), note = mark(marks, 'crew-note', c.x, c.y - 28); note.textContent = site.name; crop.style.opacity = note.style.opacity = 0;
   const y = clamp(c.y, scrollY + 96, scrollY + innerHeight - 8); await b.travel(j, c.x + 12, y); if (site.marks !== marks) return;   // closed while the surveyor walked over: Live, or already passed
   b.say('Blocking out'); b.pose('work'); crop.style.opacity = note.style.opacity = '';
