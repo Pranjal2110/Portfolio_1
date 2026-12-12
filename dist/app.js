@@ -1,4 +1,5 @@
 import { content as c, tour } from './content.js'
+import { projectCard, projectVisual } from './projects.js'
 import { bindWorld, worldMarkup, worldUrl } from './world.js'
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
@@ -28,11 +29,8 @@ function brand(subtitle) {
 document.querySelector('header').innerHTML = `${brand(route === 'world' ? 'World' : route === 'portfolio' ? 'Work' : 'Home')}<nav aria-label="Main">${nav}</nav><div class="tools"><button id="sound" class="square" type="button" aria-label="Toggle sound" aria-pressed="false">♫</button><button id="about" class="square desktop-only" type="button" aria-label="About ${esc(c.name)}">♙</button><a href="/world/" class="square desktop-only" aria-label="${esc(c.name)}’s World">⬡</a><button id="menu" class="square menu-toggle" type="button" aria-label="Menu">☰</button></div>`
 document.querySelector('footer').innerHTML = `<div class="wrap"><h3>${esc(c.name)}</h3><p>${esc(c.role ?? 'Projects and open source')}</p><nav aria-label="Footer">${link('/','Home')}${nav}${link('/world/',c.name+'’s World')}${link(c.github,'GitHub')}</nav></div>`
 
-function art(p) {
-  return `<div class="art" style="--glow:${esc(p.theme)}">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)} project preview">` : `<div class="mock"><b>${esc(p.title)}</b><hr><hr><small>Project image to add</small></div>`}</div>`
-}
-function cards(items, featured = false) {
-  return `<div class="grid">${items.map((p,i) => `<a class="card ${featured && i===0 ? 'featured' : ''}" href="${urlFor(p)}">${art(p)}<div class="card-copy"><small>${esc(p.type)}</small><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="case-link">Read case study</span></div></a>`).join('')}</div>`
+function cards(items, context) {
+  return `<ul class="project-list project-list-${context}">${items.map(p=>projectCard(p,urlFor(p),context)).join('')}</ul>`
 }
 function photoGallery() {
   return c.photos.length ? `<div class="grid">${c.photos.map((p,i)=>`<button class="card" data-photo="${i}"><img src="${esc(p.image)}" alt="${esc(p.title)}"></button>`).join('')}</div>` : empty('Personal photos')
@@ -41,7 +39,7 @@ function home() {
   const [first,second,third,fourth,last] = c.headline.map(esc)
   return `<section class="hero" id="top"><div class="hero-art" style="--hero-image:url('${esc(c.hero)}')" aria-hidden="true"></div><h1>${first}<span class="green">${second}</span><br>${third.trimStart()}<br class="mobile-break"><span class="orange">${fourth}</span>${last}</h1><p class="intro">${esc(c.bio)}</p><div class="actions">${callTo('work','See my work','button primary')}${callTo('contact','Get in touch')}${callTo('resume','Get my résumé','text-link')}</div><button class="square theme" id="theme" aria-label="Switch to day" aria-pressed="false">☾</button></section>
   <section class="proof" id="proof"><div class="wrap"><dl class="stats"><div><dd>${c.projects.length}</dd><dt>Selected projects</dt></div><div><dd>${c.projects.filter(p=>p.type==='Open-source contribution').length}</dd><dt>Featured contributions</dt></div><div><dd>—</dd><dt>Experience to add</dt></div><div><dd>—</dd><dt>Location to add</dt></div></dl><h2>Where I build</h2><p>${link(c.github,'GitHub · Pranjal2110','chip')}</p></div></section>
-  ${section('work','Work shaped by real constraints','Selected repositories and contributions from GitHub.',cards(c.projects,true)+'<p>'+link('/portfolio/','See all case studies','button')+'</p>')}
+  ${section('work','Work shaped by real constraints','Selected repositories and contributions from GitHub.',cards(c.projects,'home')+'<p>'+link('/portfolio/','See all case studies','button')+'</p>')}
   ${section('why','Why work with me?','A closer look at the decisions behind the work.',`<div class="grid four">${c.process.map(([a,b])=>tile(a,b)).join('')}</div>`)}
   ${section('people','What teammates say','Recommendations from people I’ve worked with.',c.testimonials.length ? c.testimonials.map(t=>tile(t.name,t.quote)).join('') : empty('Testimonials'))}
   ${section('ai','How I work with AI','From investigation and early prototypes to verification and review.',`<div class="grid four">${c.process.map(([a,b])=>tile(a,b)).join('')}</div><div class="contact-box"><h3>Ask about ${esc(c.name)}’s work</h3><p>Find answers and links from this portfolio.</p><button class="button" data-search>Search or ask</button></div><h3 id="built-with-ai" style="margin-top:30px">Projects and experiments</h3><p>${link(c.github,'Browse public repositories')}</p>`)}
@@ -54,10 +52,46 @@ function home() {
 }
 function portfolio() {
   const p = c.projects.find(item => item.slug === slug)
-  if (!slug) return `<div class="wrap publication"><h1>Selected work</h1><p>Repositories and contributions from GitHub.</p>${cards(c.projects)}<p>${link(c.github,'View GitHub profile','button')}</p></div>`
-  if (!p) return notFound()
+  if (slug && !p) return notFound()
+  document.body.classList.add('project-page')
+  document.querySelector('header .brand small').textContent='Back to home'
+  if(p) document.querySelector('header .brand b').textContent=p.title
+  const crumbs = `<nav class="project-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/#work">Work</a>${p ? '<a href="/portfolio/">Case studies</a>' : '<span aria-current="page">Case studies</span>'}${p ? `<span aria-current="page">${esc(p.title)}</span>` : ''}</nav>`
+  const sky = '<div class="project-sky" aria-hidden="true"></div>'
+  if (!p) return `<div class="project-frame">${sky}${crumbs}<div class="gallery-heading"><h1>Selected case studies</h1><p>Open-source contributions and projects from Pranjal’s GitHub.</p></div>${cards(c.projects,'gallery')}</div>`
   document.title = p.title + ' — ' + c.name
-  return `<article class="wrap publication">${link('/portfolio/','All case studies')}<h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p><div class="actions">${link(p.url,'View on GitHub','button primary')}${p.demo ? link(p.demo,'Open live demo','button') : ''}</div>${p.image ? `<button class="card project-image" data-project-image>${art(p)}</button>` : art(p)}<div class="detail">${heading('Context',p.context ?? 'Project context to add.')}${heading('Approach',p.approach ?? 'Implementation details to add.')}${heading('Outcome',p.outcome ?? 'Verified outcomes to add.')}</div></article>`
+  const index = c.projects.indexOf(p)
+  const next = c.projects[index+1]
+  const facts = [
+    ['Type',p.type],
+    ['Source','GitHub'],
+    ['Timeline',p.timeline ?? 'Timeline to add'],
+    ['Role',p.role ?? 'Role to add'],
+  ]
+  const heroVisual = p.image
+    ? `<button class="case-visual-button" data-project-image aria-label="Enlarge ${esc(p.title)} preview">${projectVisual(p)}</button>`
+    : projectVisual(p)
+  return `<article class="project-frame case-page">${sky}${crumbs}
+    <div class="case-intro">
+      <div class="case-overview">
+        <div class="case-emblem" style="--project-color:${esc(p.theme)}" aria-hidden="true">${esc(p.title[0])}</div>
+        <h1>${esc(p.title)}</h1><p class="case-subtitle">${esc(p.summary)}</p>
+        <p class="case-context">${esc(p.context ?? p.approach ?? 'Project context to add.')}</p>
+        <dl class="case-facts">${facts.map(([term,value])=>`<div><dt>${term}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+      </div>
+      <div class="case-preview"><div class="case-preview-bar">${esc(p.title)} <span>Project preview</span></div>${heroVisual}</div>
+    </div>
+    <div class="case-chapters">
+      <nav aria-label="In this case study"><a href="#context">Context</a><a href="#approach">Approach</a><a href="#outcome">Outcome</a></nav>
+      <div>
+        <section id="context">${heading('Context',p.context ?? 'Project context to add.')}</section>
+        <section id="approach">${heading('Approach',p.approach ?? 'Implementation details to add.')}</section>
+        <section id="outcome">${heading('Outcome',p.outcome ?? 'Verified outcomes to add.')}</section>
+        <div class="actions">${link(p.url,'View on GitHub','button primary')}${p.demo ? link(p.demo,'Open live demo','button') : ''}</div>
+      </div>
+    </div>
+    <nav class="case-next" aria-label="More case studies">${link('/portfolio/','All case studies','button')}${next ? link(urlFor(next),'Next case study: '+next.title,'button') : ''}</nav>
+  </article>`
 }
 function world() {
   const stop = tour.find(item=>item.slug === (slug ?? ''))

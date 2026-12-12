@@ -33,6 +33,7 @@ export const content = {
     {
       slug:'qr-link-generator', title:'QR Link Generator', type:'GitHub repository', theme:'#577c67',
       summary:'A browser-based tool that encodes a URL as a scannable QR code.',
+      preview:{label:'Client-side tool',heading:'Turn a link into a QR code',items:['URL input','Direct encoding','Scannable code']},
       approach:'Validate HTTP and HTTPS links and encode the exact URL in the browser.',
       outcome:'The generated code points directly to the original link.',
       url:'https://github.com/Pranjal2110/Prompt', image:null
@@ -45,6 +46,7 @@ export const content = {
     {
       slug:'web2', title:'Athenaeum', type:'GitHub repository', theme:'#9d7450',
       summary:'A role-based library management and circulation app.',
+      preview:{label:'Library management',heading:'Library circulation',items:['Catalog','Borrow and return','Role-based access']},
       approach:'Server-rendered EJS views with Node.js, Express, MongoDB Atlas and session-based authentication.',
       outcome:'The project README links to a hosted demo.',
       demo:'https://web2-3-g3bg.onrender.com',
@@ -58,6 +60,7 @@ export const content = {
     {
       slug:'anti-project-1', title:'TaskFlow Studio', type:'GitHub repository', theme:'#797251',
       summary:'A full-stack project and sprint task management platform.',
+      preview:{label:'Project management',heading:'Project dashboard',items:['Projects','Sprint tasks','Dashboard metrics']},
       approach:'Node.js, Express, EJS and MongoDB Atlas support project and sprint task operations.',
       outcome:'The README documents an executive dashboard and project and task management features.',
       url:'https://github.com/Pranjal2110/Anti-project-1', image:null

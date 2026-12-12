@@ -1,7 +1,7 @@
 const palette = {
   grass:'#526846', grassLight:'#65794d', lake:'#526f8a', path:'#938976',
   plaster:'#b8aca0', timber:'#503932', roof:'#804838', glass:'#edc27c',
-  floor:'#9a6f53', wall:'#a99b8a', book:'#b95a53', green:'#799573',
+  floor:'#9a6f53', wall:'#dfcdb1', book:'#b95a53', green:'#799573',
   stone:'#777c84', leaf:'#355444', wood:'#694a39'
 }
 
@@ -78,8 +78,14 @@ function interior(kind) {
   box(2.34,1.24,-3.78,1.8,1.4,.15,'timber')
   box(2.48,1.37,-3.61,1.52,1.13,.06,'glass')
   box(3.19,1.37,-3.53,.08,1.13,.04,'wood')
-  box(-2.5,.03,-1.85,4.8,.02,3.9,'#765758')
-  box(-2.28,.055,-1.63,4.36,.015,3.43,'#947069')
+  box(-2.5,.03,-1.85,4.8,.02,3.9,'#bb805e')
+  box(-2.28,.055,-1.63,4.36,.015,3.43,'#a45c46')
+  for(const x of [-4.76,-2.35,.12,2.27,4.72])
+    box(x,.2,-3.76,.10,2.58,.13,'#8d6648')
+  for(const z of [-3.6,-1.25,1.1,3.62])
+    box(-4.78,.2,z,.13,2.58,.10,'#8d6648')
+  for(const x of [-2.15,2.02])box(x,.08,-1.55,.055,.015,3.32,'#e4c397')
+  for(const z of [-1.54,1.74])box(-2.15,.08,z,4.22,.015,.055,'#e4c397')
   const table=(x,z,w=2.9)=> {
     box(x,.89,z,w,.18,1.22,'wood')
     for(const a of [x+.1,x+w-.23])for(const b of [z+.08,z+1.01])box(a,0,b,.14,.91,.14,'timber')
@@ -96,7 +102,23 @@ function interior(kind) {
       for(let n=0;n<19;n++)box(-4.31+n*.253,.19+row*.75,-3.05,.145+(n%3)*.025,.29+(n*3%7)*.041,.18,['book','green','stone','glass'][n%4])
       box(-4.47,.10+row*.75,-3.65,5.26,.09,.86,'timber')
     }
+    for(let n=0;n<4;n++) {
+      const x=-4.28+n*1.17
+      box(x,2.65,-3.68,.89,.49,.09,'timber')
+      box(x+.06,2.71,-3.57,.77,.37,.04,'#d9bd91')
+      box(x+.11,2.76,-3.52,.67,.27,.02,['lake','leaf','roof','stone'][n])
+    }
+    // A second bookcase follows the return wall.
+    box(-4.72,0,-2.76,.35,2.42,3.65,'wood')
+    for(let row=0;row<3;row++){
+      box(-4.73,.16+row*.72,-2.8,.63,.08,3.72,'timber')
+      for(let n=0;n<16;n++)box(-4.35,.24+row*.72,-2.7+n*.218,.19,.34+(n%5)*.052,.15,['book','green','glass','stone','roof'][(row+n)%5])
+    }
     table(-1.65,-.2);chair(-.9,1.2)
+    box(-1.42,1.08,.04,.35,.05,.35,'timber')
+    box(-1.28,1.13,.18,.07,.35,.07,'glass')
+    box(-1.46,1.48,-.01,.43,.23,.43,'#d9ae75')
+    box(.44,1.08,.26,.46,.018,.36,'#e7d6bc')
     box(-.25,1.08,.03,.64,.075,.45,'book')
     box(-.22,1.16,.07,.56,.025,.37,'plaster')
   } else if(['projects','lab','work','collaboration','mentor'].includes(kind)){
@@ -184,7 +206,7 @@ export function createScene(canvas) {
         const points=idx.map(i=>vertices[i])
         const [a,p,q]=points
         if((p[0]-a[0])*(q[1]-a[1])-(p[1]-a[1])*(q[0]-a[0])>=0)continue
-        polygons.push({points,depth:points.reduce((sum,v)=>sum+v[2],0)/4,fill:shade(b.c,light*(day||b.c===palette.glass?1:.72))})
+        polygons.push({points,depth:points.reduce((sum,v)=>sum+v[2],0)/4,fill:shade(b.c,light*(day||mode!=='outside'||b.c===palette.glass?1:.72))})
       }
     }
     polygons.sort((a,b)=>a.depth-b.depth)
@@ -212,7 +234,7 @@ export function createScene(canvas) {
       mode=stop.scene??'outside'
       if(!scenes.has(mode))scenes.set(mode,interior(mode))
       const inside=mode!=='outside'
-      target={yaw:inside?-.63:-.57,pitch:inside?.36:.46,zoom:inside?.96:.55,x:0,y:inside?1.1:1.4,z:0,...stop.camera}
+      target={yaw:inside?.23:-.57,pitch:inside?.18:.46,zoom:inside?1.62:.55,x:0,y:inside?1.38:1.4,z:inside?-1.4:0,...stop.camera}
       refresh()
     },
     orbit(dx,dy){
@@ -220,7 +242,7 @@ export function createScene(canvas) {
       target.pitch=Math.max(.13,Math.min(.87,target.pitch+dy))
       refresh()
     },
-    zoom(factor){target.zoom=Math.max(.27,Math.min(1.45,target.zoom*factor));refresh()},
+    zoom(factor){target.zoom=Math.max(.27,Math.min(mode==='outside'?1.45:2.6,target.zoom*factor));refresh()},
     setDay(value){day=value;refresh()},
   }
 }
