@@ -189,3 +189,11 @@ bindWorld({show,search})
 if(location.hash) requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())
 
 import('./motion.js')
+
+if (!route) {
+  window.__crewGate='(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
+  if(matchMedia(window.__crewGate).matches){
+    document.body.insertAdjacentHTML('beforeend', '<aside class="px-sign" hidden><button type="button" role="switch" aria-checked="true" data-crew-switch>Build mode</button><div role="progressbar" aria-label="Page construction" aria-valuemin="0" aria-valuemax="100"><span class="px-progress"><span></span></span><b data-crew-pct></b> <span data-crew-count></span></div><span class="crew-status" role="status" data-crew-say></span></aside>')
+    import('./crew.js')
+  }
+}
