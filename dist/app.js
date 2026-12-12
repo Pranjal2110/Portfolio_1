@@ -45,7 +45,7 @@ function home() {
   ${section('work','Work shaped by real constraints','Selected repositories and contributions from GitHub.',cards(c.projects,'home')+'<p>'+link('/portfolio/','See all case studies','button')+'</p>')}
   ${section('why','Why work with me?','A closer look at the decisions behind the work.',`<div class="grid four">${c.process.map(([a,b])=>tile(a,b)).join('')}</div>`)}
   ${section('people','What teammates say','Recommendations from people I’ve worked with.',c.testimonials.length ? c.testimonials.map(t=>tile(t.name,t.quote)).join('') : empty('Testimonials'))}
-  ${section('ai','How I work with AI','From investigation and early prototypes to verification and review.',`<div class="grid four">${c.process.map(([a,b])=>tile(a,b)).join('')}</div><div class="contact-box"><h3>Ask about ${esc(c.name)}’s work</h3><p>Find answers and links from this portfolio.</p><button class="button" data-search>Search or ask</button></div><h3 id="built-with-ai" style="margin-top:30px">Projects and experiments</h3><p>${link(c.github,'Browse public repositories')}</p>`)}
+  ${section('ai','How I work with AI','From investigation and early prototypes to verification and review.',`<ol class="process-steps">${c.process.map(([a,b],i)=>`<li style="--step:${i}">${tile(a,b)}</li>`).join('')}</ol><div class="contact-box"><h3>Ask about ${esc(c.name)}’s work</h3><p>Find answers and links from this portfolio.</p><button class="button" data-search>Search or ask</button></div><h3 id="built-with-ai" style="margin-top:30px">Projects and experiments</h3><p>${link(c.github,'Browse public repositories')}</p>`)}
   ${section('experience','Experience','Roles and collaborations.',`<div class="timeline">${c.experience.length ? c.experience.map(e=>`<article class="entry"><time>${esc(e.date)}</time><h3>${esc(e.title)}</h3><p>${esc(e.description)}</p></article>`).join('') : '<article class="entry"><h3>Experience to add</h3><p>Role, company, dates and outcomes.</p></article>'}</div><p>${callTo('resume','Get my résumé','text-link')}</p>`)}
   ${section('skills','Tools and certificates','The tools behind the work, plus certifications.',`<div class="grid">${tile('Toolkit','GitHub · Version control and collaboration')}${c.credentials.length ? c.credentials.map(i=>tile(i.title,i.description)).join('') : tile('Licenses & certifications','Credentials to add.')}</div>`)}
   ${section('story','Story of a full-time learner','A place for the story behind the projects.',`<div class="story-scenes">${[['teaching',64],['research',66],['stories',73],['product',66]].map(([name,count])=>vignette(name,144,140,count,count*.3)).join('')}</div><div class="grid">${tile('About '+c.name,c.bio)}${c.portrait ? `<button class="card" data-portrait><img src="${esc(c.portrait)}" alt="Portrait of ${esc(c.name)}"></button>` : tile('Portrait','Portrait and personal biography to add.')}</div>`)}
@@ -162,12 +162,6 @@ document.querySelector('#sound').onclick = e => {
     note.stop(audio.currentTime+.31)
   }
 }
-document.querySelector('#theme')?.addEventListener('click',e=>{
-  const day = document.querySelector('.hero').classList.toggle('day')
-  e.currentTarget.setAttribute('aria-pressed',String(day))
-  e.currentTarget.setAttribute('aria-label',day?'Switch to night':'Switch to day')
-  e.currentTarget.textContent = day?'☀':'☾'
-})
 const tablist = document.querySelector('[role=tablist]')
 if(tablist){
   const tabs = [...tablist.querySelectorAll('[role=tab]')]
@@ -193,3 +187,5 @@ document.querySelector('[data-portrait]')?.addEventListener('click',()=>viewImag
 document.querySelector('[data-project-image]')?.addEventListener('click',()=>viewImage(projectMeta.image,projectMeta.title))
 bindWorld({show,search})
 if(location.hash) requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())
+
+import('./motion.js')
