@@ -31,8 +31,17 @@ const SITES = [
   sectionJobs('world','Outside work',[['.tile','plate'],['#house','panel']]),
   sectionJobs('mentorship','Mentorship',[['.vignette','paint'],['.placeholder','prose'],['.button','fit']]),
   sectionJobs('contact','Contact',[['#resume','panel'],['.contact-links a','fit']]),
-  ['footer','Footer',[['h3,p','carry'],['nav a','fit']]]
+  ['footer','Footer',[['.wrap > h3,.wrap > p','carry'],['nav a','fit']]]
 ];
+// Additional evidence, room links and process details are independently inspected.
+for(const [section,,jobs] of SITES){
+  const kinds=new Set()
+  for(const root of document.querySelectorAll(section))
+    root.querySelectorAll('[data-build-job]').forEach(el=>kinds.add(el.dataset.buildJob))
+  for(const kind of kinds)jobs.push(['[data-build-job="'+kind+'"]',kind])
+}
+SITES[0][0]+=', body > #open-search'
+SITES[0][2].push(['#open-search b','fit'])
 const ROLES = { headline: ['set', 'edit'], heading: ['set', 'edit'], prose: ['edit', 'set'], fit: ['fit', 'rig', 'mason'], plate: ['rig', 'mason', 'fit'], carry: ['rig', 'fit', 'mason'], paint: ['paint', 'edit'], portrait: ['paint', 'edit'], wall: ['mason', 'rig'], plug: ['fit', 'rig'], belt: ['rig', 'mason'], hoist: ['rig', 'mason'], pump: ['rig', 'fit'], plant: ['survey', 'fit'], road: ['mason', 'rig'], chalk: ['paint', 'edit'], hang: ['fit', 'rig'], panel: ['mason', 'rig'], sky: ['paint', 'edit'] };
 
 let gear = 1, mode = 'build', over = false, reviewing = false, shift = 0, finished = false, checking = false, saveT = 0, awayT = 0, rollT = 0, shown = 0, actual = 0, total = 0, reachIO = null, tearing = false, turn = 0, glide = null;   // tearing: a press of Build is taking the page down, and nobody builds until it is at 0%. glide: the bar on its way to where a press sent it

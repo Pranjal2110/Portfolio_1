@@ -1,3 +1,4 @@
+import { addBuildDetails } from './build-details.js'
 import { content as c, tour } from './content.js'
 import { projectCard, projectVisual } from './projects.js'
 import { bindWorld, worldMarkup, worldUrl } from './world.js'
@@ -191,6 +192,7 @@ if(location.hash) requestAnimationFrame(()=>document.getElementById(decodeURICom
 import('./motion.js')
 
 if (!route) {
+  addBuildDetails()
   window.__crewGate='(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
   if(matchMedia(window.__crewGate).matches){
     document.body.insertAdjacentHTML('beforeend', '<aside class="px-sign" hidden><button type="button" role="switch" aria-checked="true" data-crew-switch>Build mode</button><div role="progressbar" aria-label="Page construction" aria-valuemin="0" aria-valuemax="100"><span class="px-progress"><span></span></span><b data-crew-pct></b> <span data-crew-count></span></div><span class="crew-status" role="status" data-crew-say></span></aside>')
