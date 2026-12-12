@@ -16,6 +16,7 @@ export function worldMarkup() {
         <a class="wood tour-return" href="/" aria-label="Return to website"><span>Return to website</span><span aria-hidden="true">⇥</span></a>
       </div>
     </div>
+    <div id="walk-pad" class="walk-pad" aria-label="Walk around room"><button class="square" data-walk="1,0" aria-label="Walk forward">↑</button><div><button class="square" data-walk="0,-1" aria-label="Step left">←</button><button class="square" data-walk="-1,0" aria-label="Walk backward">↓</button><button class="square" data-walk="0,1" aria-label="Step right">→</button></div></div>
     <h1 class="world-title" id="world-title"></h1>
     <button class="tour-start" id="tour-start" type="button"><strong>Press any key to start</strong><span>Or tap or scroll to come down to the house.</span><small>Any key · Tap · Scroll</small></button>
     <section class="tour-guide" id="tour-guide" aria-label="Tour guide">
@@ -68,6 +69,7 @@ export function bindWorld({show,search}) {
     if(push&&location.pathname!==worldUrl(stop))history.pushState(null,'',worldUrl(stop))
     active=index
     scene.enter(stop)
+    byId('walk-pad').hidden=!stop.scene
     start.hidden=index!==0
     guide.hidden=false
     byId('world-title').textContent=stop.title
@@ -97,6 +99,7 @@ export function bindWorld({show,search}) {
     dialog.querySelectorAll('[data-stop]').forEach(a=>a.onclick=e=>{e.preventDefault();select(Number(a.dataset.stop));dialog.close()})
   }
   byId('world-map').onclick=byId('world-map-alt').onclick=map
+  viewport.querySelectorAll('[data-walk]').forEach(button=>button.onclick=()=>scene.walk(...button.dataset.walk.split(',').map(n=>Number(n)*.45)))
   byId('world-ask').onclick=search
   byId('world-light').onclick=e=>{
     const day=e.currentTarget.getAttribute('aria-pressed')==='false'
@@ -134,7 +137,10 @@ export function bindWorld({show,search}) {
     select(active+(e.deltaY>0?1:-1))
   },{passive:false})
   document.addEventListener('keydown',e=>{
-    if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return
+    const step={w:[.22,0],s:[-.22,0],a:[0,-.22],d:[0,.22]}[e.key.toLowerCase()]
+    if(step&&tour[active].scene){e.preventDefault();scene.walk(...step);return}
+    if(e.repeat)return
     if(e.key==='Escape'&&viewport.classList.contains('quiet')){byId('world-show').click();return}
     if(e.target.closest('button,a,input'))return
     if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();select(active+1)}
