@@ -13,7 +13,7 @@ const ROLE_NAME = { survey: 'Surveyor', set: 'Setter', edit: 'Editor', rig: 'Rig
 const NAME = { survey: 'Najm', set: 'Moon', edit: 'Neem', rig: 'Shams', mason: 'Badr', paint: 'Hilal', fit: 'Sama', supervisor: 'Pranjal' };
 const THING = { headline: 'headline', heading: 'heading', prose: 'paragraph', fit: 'control', plate: 'panel', carry: 'item', paint: 'picture', portrait: 'portrait', wall: 'card', plug: 'step', belt: 'project', hoist: 'card', pump: 'quote', plant: 'pin', road: 'stop', chalk: 'role', hang: 'certificate', panel: 'panel', sky: 'sky' };
 const POSE = { walk: [0, 4, 200], idle: [4, 2, 1400], work: [6, 2, 220], carry: [8, 2, 200], cheer: [10, 1, 1], rest: [11, 1, 1] };
-const SKIP = 'dialog, script, style, noscript, .px-sr', rate = window.__crewTempo || 1, HASTE = 2;   // never built, never counted: what is closed or not on the page. HASTE: the crew's working pace; every step scales with it, so the order and the proportions stay
+const SKIP = 'dialog, script, style, noscript, .px-sr', rate = window.__crewTempo || 1, HASTE = 1.25;   // never built, never counted: what is closed or not on the page. HASTE: the crew's working pace; every step scales with it, so the order and the proportions stay
 
 // Writing is off the page until its articles are out (site/pages/index.json writing.hidden); its line was ['#writing', 'Writing', [['.px-part-head h2', 'heading'], ['.px-part-head .px-lede', 'prose'], ['.px-perch', 'paint'], ['.px-stack', 'wall']]], after '#people', before '#ai'.
 // The page, section by section, in order: [section, its name, [what, how it is built, parts inside it that wait for their own moment]]. Anything not listed simply stays built.
@@ -44,7 +44,7 @@ SITES[0][0]+=', body > #open-search'
 
 const ROLES = { headline: ['set', 'edit'], heading: ['set', 'edit'], prose: ['edit', 'set'], fit: ['fit', 'rig', 'mason'], plate: ['rig', 'mason', 'fit'], carry: ['rig', 'fit', 'mason'], paint: ['paint', 'edit'], portrait: ['paint', 'edit'], wall: ['mason', 'rig'], plug: ['fit', 'rig'], belt: ['rig', 'mason'], hoist: ['rig', 'mason'], pump: ['rig', 'fit'], plant: ['survey', 'fit'], road: ['mason', 'rig'], chalk: ['paint', 'edit'], hang: ['fit', 'rig'], panel: ['mason', 'rig'], sky: ['paint', 'edit'] };
 
-let gear = 1, mode = 'build', over = false, reviewing = false, shift = 0, finished = false, checking = false, saveT = 0, awayT = 0, rollT = 0, shown = 0, actual = 0, total = 0, reachIO = null, tearing = false, turn = 0, glide = null;   // tearing: a press of Build is taking the page down, and nobody builds until it is at 0%. glide: the bar on its way to where a press sent it
+let mode = 'build', over = false, reviewing = false, shift = 0, finished = false, checking = false, saveT = 0, awayT = 0, rollT = 0, shown = 0, actual = 0, total = 0, reachIO = null, tearing = false, turn = 0, glide = null;   // tearing: a press of Build is taking the page down, and nobody builds until it is at 0%. glide: the bar on its way to where a press sent it
 const jobs = new Set(), running = new Set(), queue = [], units = [], byEl = new Map(), sites = [], team = [];
 let patch = [];
 const trail = [];   // what the crew did, in order: read by the tests through __crew()
@@ -66,7 +66,7 @@ class Job {
   constructor(own) { this.ff = false; this.anims = new Set(); if (!own) jobs.add(this); }   // own: a figure's trip home, which outlives the work
   play(el, frames, ms, opts) {
     if (this.ff) return Promise.resolve();
-    const a = el.animate(frames, { duration: Math.max(1, ms), ...opts }); a.playbackRate = rate * HASTE * gear; this.anims.add(a); running.add(a);
+    const a = el.animate(frames, { duration: Math.max(1, ms), ...opts }); a.playbackRate = rate * HASTE; this.anims.add(a); running.add(a);
     return a.finished.catch(() => {}).finally(() => { this.anims.delete(a); running.delete(a); }); }
   wait(ms) { return this.play(yard, [], ms); }   // a pause that a fast-forward also ends
   stop() { this.ff = true; this.anims.forEach(a => a.finish()); }
@@ -246,12 +246,12 @@ const NOTES = [
   (seen) => { const img = seen.map(u => u.el.matches('img') ? u.el : u.el.querySelector('img')).find(i => i?.offsetParent); return !img ? null : { els: [img], role: 'paint', says: 'tighten this crop', async fix(j, w) { w.say('Recropping'); w.pose('work'); await nudge(j, img, 'scale(1.03)'); } }; },
   (seen) => { const btn = seen.map(u => u.el.matches('a, button') ? u.el : u.el.querySelector('.px-btn, a, button')).find(e => e?.offsetParent); return !btn ? null : { els: [btn], role: 'fit', says: 'does this press?', async fix(j, w) { w.say('Press test'); w.pose('work'); await j.play(btn, [{ transform: 'none' }, { transform: 'translateY(2px)' }, { transform: 'none' }], 180, { easing: 'steps(2)', iterations: 2 }); } }; },
 ];
-function noteFor(site) { const seen = site.units.filter(u => onScreen(u.el)), k = sites.indexOf(site); for (let i = 0; i < NOTES.length; i++) { const n = NOTES[(k + i) % NOTES.length](seen); if (n) return n; } return null; }
-async function critique(site) { const n = noteFor(site), w = n && (team.find(t => t.role === n.role && t.state === 'free') || team.find(t => t.state === 'free')); if (!n) return closeSite(site); if (!w) return; site.critiqued = true; trail.push('critique:' + site.name);
+function noteFor(site) { const visible = site.units.filter(u => onScreen(u.el)), seen = visible.length ? visible : site.units, k = sites.indexOf(site); for (let i = 0; i < NOTES.length; i++) { const n = NOTES[(k + i) % NOTES.length](seen); if (n) return n; } return null; }
+async function critique(site) { const n = noteFor(site), w = n && (team.find(t => t.role === n.role && t.state === 'free') || team.find(t => t.state === 'free')); if (!n) { closeSite(site); queueMicrotask(dispatch); return; } if (!w) return; reviewing = true; site.critiqued = true; trail.push('critique:' + site.name);
   const j = new Job(), rs = n.els.map(box), r = { x: Math.min(...rs.map(q => q.x)), y: Math.min(...rs.map(q => q.y)), x2: Math.max(...rs.map(q => q.x2)), y2: Math.max(...rs.map(q => q.y2)) }; w.state = 'busy'; boss.state = 'busy'; boss.task = null;
   const x = clamp(r.x2 + 24, 40, innerWidth - 40), y = clamp(r.y2, scrollY + 120, floor(x)); boss.toYard(); boss.docked = false; boss.say('Reviewing', 'thinking'); await boss.walk(j, x, y, { ms: Math.min(520, Math.hypot(x - boss.x, y - boss.y) / (PACE * 3)) }); boss.say(`${NAME[w.role]}, ${n.says}`, 'thinking'); boss.pose('work'); boss.face(true); const ring = inked(prop('crew-ring', r.x - 6, r.y - 6, r.x2 - r.x + 12, r.y2 - r.y + 12), n.els[0]); await j.wait(560);
   await w.travel(j, clamp(r.x + 8, 40, innerWidth - 40), r.y2); await n.fix(j, w); ring.remove(); w.say('Done', 'done'); boss.say('Approved', 'done'); boss.pose('work', 1); tick(j, { x2: r.x2, y: r.y }); await j.wait(440);
-  w.say(''); w.state = 'free'; boss.pose('idle'); boss.state = 'free'; j.end(); closeSite(site); dispatch(); }
+  w.say(''); w.state = 'free'; boss.pose('idle'); boss.state = 'free'; j.end(); reviewing=false; closeSite(site); dispatch(); }
 
 // ----- plots: the surveyor walks the section and marks where every element will stand, with its real size; words start as greeked bars -----
 const TEXT = new Set(['headline', 'heading', 'prose']);
@@ -272,7 +272,6 @@ async function run(u, b) {
   try { await (repeat ? instance(j, u, b) : WORK[u.kind](j, u, b)); } catch (e) { fail(e); }
   if (!j.ff) { b.say('Done', 'done'); b.pose('work', 1); await j.wait(200); }
   u.job = null; j.end(); const by = mode === 'build'; settle(u, by ? 'built' : 'settled'); u.crew.forEach(k => { k.state = 'free'; k.task = null; k.say(''); }); u.crew = []; progress(); if (by && !j.ff) { queue.push(u); patch.push(u); supervise(); } dispatch(); }
-function setGear(g) { if (g === gear) return; gear = g; running.forEach(a => { a.playbackRate = rate * HASTE * g; }); }   // the same work at the visitor's pace: every step under way changes speed with the scroll
 // passed by, or a visitor reaching for it: done at once
 const finish = (u) => { if (u.job) u.job.stop(); else if (u.state === 'pending') { settle(u, 'built'); progress(); } };
 
@@ -315,7 +314,7 @@ async function waitForCheck(unit){
 async function supervise() {
   if (checking) return; checking = true; const j = new Job(true), run = { step: 0, steps: 1 }; boss.state = 'busy';
   while (!over && mode === 'build') { await boss.homing;
-    if (queue.length) { const u = queue.shift(); if (!u || !onScreen(u.el)) continue; const checkShift=shift; await waitForCheck(u); if(checkShift!==shift || over || mode!=='build' || !onScreen(u.el)) continue; const r = box(u.el), rush = 1 + queue.length * .5, x = clamp(r.x2 - 16, r.x + 8, innerWidth - 40), y = Math.min(r.y2, floor(x)); boss.toYard(); boss.docked = false; run.steps = run.step + queue.length + 2; boss.task = run; boss.say('Confirming');
+    if (queue.length) { const u = queue.shift(); if (!u) continue; const checkShift=shift; await waitForCheck(u); if(checkShift!==shift || over || mode!=='build') continue; const r = box(u.el), rush = 1 + queue.length * .5, x = clamp(r.x2 - 16, r.x + 8, innerWidth - 40), y = Math.min(r.y2, floor(x)); boss.toYard(); boss.docked = false; run.steps = run.step + queue.length + 2; boss.task = run; boss.say('Confirming');
       await boss.walk(j, x, y, { ms: Math.min(150, Math.hypot(x - boss.x, y - boss.y) / (PACE * 3)) / rush }); boss.pose('work'); tick(j, r); await j.wait(Math.max(30, 80 / rush)); continue; }
     const mid = scrollY + innerHeight / 2, open = units.filter(u => u.state === 'building' && onScreen(u.el)); if (!open.length) break;
     const live = open.filter(u => u.crew[0]?.inYard).sort((a, b) => Math.abs(box(a.el).cy - mid) - Math.abs(box(b.el).cy - mid))[0]; if (!live) { await j.wait(250); continue; }   // its agent is still reading on the rail: he waits for it to reach the work
@@ -325,16 +324,20 @@ async function supervise() {
   boss.pose('idle'); boss.task = null; boss.state = 'free'; checking = false; j.end(); if (mode === 'build') boss.say('Supervising'); dispatch(); }
 
 // ----- the order of work: one section at a time, down the page -----
-const nearest = (list) => list.map(u => [Math.abs(u.el.getBoundingClientRect().top - innerHeight / 2), u]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 function dispatch() {
   if (over || finished || tearing || mode !== 'build') return; let held = reviewing, busy = false;
   for (const site of held ? [] : sites) { const open = site.units.filter(u => u.near && !isDone(u)), fresh = open.filter(u => u.state === 'pending' && !u.plotted), s = team[0];
     if (fresh.length && s.state === 'free') survey(fresh).catch(fail);
-    for (const u of gear > 1 ? nearest(open) : open) if (u.state === 'pending' && (u.plotted || gear > 1) && !(u.master && !isDone(u.master) && u.master.near)) { const b = pick(u.kind); if (b) run(u, b); }   // the first of a pattern is finished before anyone copies it
-    if (open.length) { busy = true; if (gear === 1) break; }
-    else if (site.marks && !site.critiqued) { const all = site.units.every(isDone), seen = site.units.some(u => onScreen(u.el)); if (gear > 1 || !seen || !(all || site.units.filter(u => u.near).length >= Math.min(3, site.units.length))) { if (all) closeSite(site); } else { busy = true; if (!checking && !queue.length && boss.state === 'free') critique(site).catch(fail); break; } } }   // what is in view is finished: the critique, once a section, then the next one   // while the visitor scrolls the work nearest the middle of the view goes first, and free hands go on to whatever else is in view
+    for (const u of open) if (u.state === 'pending' && u.plotted && !(u.master && !isDone(u.master) && u.master.near)) { const b = pick(u.kind); if (b) run(u, b); }   // the first of a pattern is finished before anyone copies it
+    if (open.length) { busy = true; break; }
+    else if(site.units.length && site.units.every(isDone) && !site.critiqued){
+      busy=true;
+      if(!checking && !queue.length && boss.state==='free')critique(site).catch(fail);
+      break;
+    } else if(site.units.some(u=>!isDone(u)))break;
+  }
   if (!held && !busy) { patch = patch.filter(u => onScreen(u.el)); if (patch.length) { held = true; if (!queue.length && !checking && !jobs.size) signOff(); } else if (!checking && boss.state === 'free' && !boss.docked) boss.home(); }   // nothing new to approve: he goes back to his place   // the whole view is finished: one last confirm
-  if (gear === 1) team.forEach(b => { if (b.state === 'free' && !b.docked) b.home(); });   // while the visitor scrolls they stay on site, ready for what comes into view
+  team.forEach(b => { if (b.state === 'free' && !b.docked) b.home(); });   // while the visitor scrolls they stay on site, ready for what comes into view
   away(); nextUp(); if (!held && !busy && units.every(isDone) && !queue.length && !checking && !jobs.size) clockOff('cheer'); }
 // One last confirm for everything in view, light and brief, then he goes back to his place on top of the agents
 async function signOff() { reviewing = true; patch = []; const g = shift, j = new Job(true); await boss.homing; if (g !== shift) return; boss.state = 'busy'; boss.task = null; boss.pose('cheer'); boss.hop(); boss.say('Approved', 'done'); await j.wait(640); boss.say('Supervising'); boss.pose('idle'); boss.state = 'free'; if (g !== shift) return; reviewing = false; await boss.home(); dispatch(); }
@@ -361,7 +364,16 @@ const unitOf = (el) => { if (el?.closest?.('#ias-chatbot')) return units.find(u 
 // a component going up is clipped, so a press can land on the page behind it: it is finished at once and the click goes to what is really there
 const underPointer = (e) => units.find(u => { if (u.state !== 'building') return false; const r = u.el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
 const reach = (e) => { if (over) return; const u = unitOf(e.target); if (u) return finish(u); if (e.type !== 'pointerdown') return; const hit = underPointer(e); if (!hit) return; finish(hit); addEventListener('click', (c) => { const t = document.elementFromPoint(c.clientX, c.clientY)?.closest('a, button'); if (t && !t.contains(c.target)) t.click(); }, { once: true, capture: true }); };
-function sweep() { if (over || finished || tearing || mode === 'live') return; units.forEach(u => { if (u.state === 'building') u.atoms.forEach(el => { if (el.classList.contains('crew-wait') && el.getBoundingClientRect().bottom < 0) showSelf(el); }); }); units.filter(u => { if (isDone(u) || u.state === 'falling' || u.torn) return false; const r = u.el.getBoundingClientRect(); return r.bottom < 0 || (!r.width && !r.height) || (u.state === 'building' && (r.top > innerHeight || (r.bottom < 80 && !head.contains(u.el)))); }).forEach(finish); dispatch(); }
+function sweep(){
+  if(over || finished || tearing || mode==='live')return;
+  for(const u of units){
+    if(isDone(u)||u.torn)continue;
+    const r=u.el.getBoundingClientRect();
+    if(!r.width&&!r.height){finish(u);continue}
+    if(r.bottom<0)u.near=true;
+  }
+  dispatch();
+}
 
 // ----- Build and Live -----
 function setMode(next) {
@@ -446,11 +458,11 @@ async function start() {
   addEventListener('resize', align); wide.addEventListener('change', progress);
   gate.addEventListener('change', () => { if (!gate.matches) fail('below the gate'); });
   document.addEventListener('focusin', reach); document.addEventListener('pointerdown', reach);
-  document.addEventListener('pointerover', (e) => { if ((e.movementX || e.movementY) && e.target.closest?.('a, button')) reach(e); }, { passive: true });
-  let sweepT = 0, calmT = 0, lastY = scrollY, lastT = 0, flow = 0;
-  const calm = () => { clearTimeout(calmT); flow = 0; setGear(1); dispatch(); };   // the scroll has stopped: back to the normal pace at once
-  addEventListener('scroll', () => { const now = performance.now(), dt = now - lastT > 200 ? 16 : Math.max(1, now - lastT); flow = flow * .5 + Math.abs(scrollY - lastY) / dt * .5; lastY = scrollY; lastT = now; if (mode === 'build' && !finished) setGear(flow < .1 ? 1 : Math.min(12, Math.round(1 + flow * 1.5)));
-    clearTimeout(calmT); calmT = setTimeout(calm, 120); sweepT = sweepT || setTimeout(() => { sweepT = 0; sweep(); }, 90); }, { passive: true });   // read during a long scroll too, so the crew keeps up with the visitor
+
+  let scrollFrame=0;
+  addEventListener('scroll',()=>{
+    if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;sweep()});
+  },{passive:true});
   const go = () => { covered = false; if (fresh) toTop(); observe(); };   // the top again as the cover lifts: unseen, and whatever the browser did under it is undone
   if (covered && !window.__pxLifted) { document.addEventListener('px-lift', go, { once: true }); setTimeout(() => { if (covered) go(); }, 3000); } else requestAnimationFrame(()=>requestAnimationFrame(go));
   window.__crew = () => ({ trail: trail.slice(), repeats: units.filter(u => u.master).length, marks: document.querySelectorAll('.crew-crop, .crew-note, .crew-rule, .crew-ring').length, mode, total, built: actual, units: units.length, done: units.filter(isDone).length, waiting: document.querySelectorAll('.crew-wait').length, figures: crew.filter(b => !b.el.hidden).length, onScreen: crew.filter(b => !b.el.hidden && onScreen(b.el)).length, inYard: crew.filter(b => b.inYard).length, queue: queue.length, reviewing, boss: { inYard: boss.inYard, docked: boss.docked, onScreen: onScreen(boss.el), x: Math.round(boss.x), y: Math.round(boss.inYard ? boss.y - scrollY : boss.y) }, states: units.map(u => u.state) });
