@@ -19,7 +19,7 @@ const SKIP = 'dialog, script, style, noscript, .px-sr', rate = window.__crewTemp
 // The page, section by section, in order: [section, its name, [what, how it is built, parts inside it that wait for their own moment]]. Anything not listed simply stays built.
 const sectionJobs = (id,name,jobs) => ['#'+id,name,[['.heading h2','heading'],['.heading p','prose'],...jobs]];
 const SITES = [
-  ['header, #top','Home',[['.brand,nav,.tools','fit'],['h1','headline'],['.intro','prose'],['.actions > *','fit'],['.hero-art','paint']]],
+  ['header, #top','Home',[['.brand,nav,.tools','fit'],['h1','headline'],['.intro','prose'],['.actions > *','fit'],['.hero-art','paint'],['#theme','sky'],['#open-search','fit']]],
   ['#proof','Proof',[['.stats > div','plate'],['h2','heading'],['.chip','carry']]],
   sectionJobs('work','Work',[['.project-card','wall'],['.button','fit']]),
   sectionJobs('why','Why me',[['.tile','hoist']]),
@@ -41,7 +41,7 @@ for(const [section,,jobs] of SITES){
   for(const kind of kinds)jobs.push(['[data-build-job="'+kind+'"]',kind])
 }
 SITES[0][0]+=', body > #open-search'
-SITES[0][2].push(['#open-search b','fit'])
+
 const ROLES = { headline: ['set', 'edit'], heading: ['set', 'edit'], prose: ['edit', 'set'], fit: ['fit', 'rig', 'mason'], plate: ['rig', 'mason', 'fit'], carry: ['rig', 'fit', 'mason'], paint: ['paint', 'edit'], portrait: ['paint', 'edit'], wall: ['mason', 'rig'], plug: ['fit', 'rig'], belt: ['rig', 'mason'], hoist: ['rig', 'mason'], pump: ['rig', 'fit'], plant: ['survey', 'fit'], road: ['mason', 'rig'], chalk: ['paint', 'edit'], hang: ['fit', 'rig'], panel: ['mason', 'rig'], sky: ['paint', 'edit'] };
 
 let gear = 1, mode = 'build', over = false, reviewing = false, shift = 0, finished = false, checking = false, saveT = 0, awayT = 0, rollT = 0, shown = 0, actual = 0, total = 0, reachIO = null, tearing = false, turn = 0, glide = null;   // tearing: a press of Build is taking the page down, and nobody builds until it is at 0%. glide: the bar on its way to where a press sent it
@@ -428,7 +428,7 @@ async function start() {
   if (fresh) { try { sessionStorage.removeItem(DONE); localStorage.removeItem(MODE); } catch (_) { /* nothing to clear */ } history.replaceState(history.state, '', location.pathname + location.search); toTop(); if (document.readyState !== 'complete') addEventListener('load', () => { if (scrollY < 64) toTop(); }, { once: true }); }   // at load, only the few pixels a browser can leave: by then a visitor may be reading   // the head turned the browser's own restoring off for this load (site/folio.mjs); leaving turns it back on, so Back still lands where it should
   let covered = !!document.querySelector('.px-t') || root.classList.contains('px-in');
   for (const [sec, name, list] of SITES) { const roots = [...document.querySelectorAll(sec)], site = { name, units: [] }; sites.push(site);
-    for (const el of roots) for (const [sel, kind, parts = []] of list) { const seen = new Map(); for (const t of el.querySelectorAll(sel)) { if (t.closest(SKIP)) continue; const u = { id: units.length, site, el: t, kind, step: 0, steps: 5, claim: null, parts: parts.map(p => t.querySelector(p)).filter(Boolean), state: 'built', near: false, job: null, plot: null, bars: [], atoms: [], todo: null, plotted: false, crew: [], layers: layersIn(t), counted: 0, master: null, prev: null, copy: null }; if (!TEXT.has(kind)) { const sig = t.tagName + t.className + [...t.children].map(c => c.tagName), last = seen.get(sig); if (last) { u.prev = last; u.master = last.master || last; } seen.set(sig, u); } units.push(u); byEl.set(t, u); site.units.push(u); } }
+    for (const el of roots) for (const [sel, kind, parts = []] of list) { const seen = new Map(); for (const t of (el.matches(sel) ? [el] : el.querySelectorAll(sel))) { if (t.closest(SKIP)) continue; const u = { id: units.length, site, el: t, kind, step: 0, steps: 5, claim: null, parts: parts.map(p => t.querySelector(p)).filter(Boolean), state: 'built', near: false, job: null, plot: null, bars: [], atoms: [], todo: null, plotted: false, crew: [], layers: layersIn(t), counted: 0, master: null, prev: null, copy: null }; if (!TEXT.has(kind)) { const sig = t.tagName + t.className + [...t.children].map(c => c.tagName), last = seen.get(sig); if (last) { u.prev = last; u.master = last.master || last; } seen.set(sig, u); } units.push(u); byEl.set(t, u); site.units.push(u); } }
     site.units.sort((a, b) => a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1); const rest = roots.reduce((a, el) => a + layersIn(el), 0) - site.units.reduce((a, u) => a + u.layers, 0); if (site.units[0] && rest > 0) site.units[0].layers += rest; }   // the section's own frames go up with its first element
   total = units.reduce((a, u) => a + u.layers, 0);
   yard.setAttribute('aria-hidden', 'true'); rail.setAttribute('aria-hidden', 'true'); scrap.inert = true; rail.append(scrap);   // the falling copies cannot be reached; the parked crew can be pointed at
