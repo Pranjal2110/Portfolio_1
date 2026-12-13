@@ -426,8 +426,6 @@ async function start() {
   // A refresh starts the whole thing over, from the top, in Build: only moving between pages keeps what was built
   const fresh = performance.getEntriesByType('navigation')[0]?.type === 'reload', toTop = () => scrollTo({ top: 0, behavior: 'instant' });
   if (fresh) { try { sessionStorage.removeItem(DONE); localStorage.removeItem(MODE); } catch (_) { /* nothing to clear */ } history.replaceState(history.state, '', location.pathname + location.search); toTop(); if (document.readyState !== 'complete') addEventListener('load', () => { if (scrollY < 64) toTop(); }, { once: true }); }   // at load, only the few pixels a browser can leave: by then a visitor may be reading   // the head turned the browser's own restoring off for this load (site/folio.mjs); leaving turns it back on, so Back still lands where it should
-  let saved = []; try { saved = JSON.parse(sessionStorage.getItem(DONE) || '[]'); } catch (_) { /* start over */ }
-  try { mode = localStorage.getItem(MODE) === 'live' ? 'live' : 'build'; } catch (_) { /* stays build */ }
   let covered = !!document.querySelector('.px-t') || root.classList.contains('px-in');
   for (const [sec, name, list] of SITES) { const roots = [...document.querySelectorAll(sec)], site = { name, units: [] }; sites.push(site);
     for (const el of roots) for (const [sel, kind, parts = []] of list) { const seen = new Map(); for (const t of el.querySelectorAll(sel)) { if (t.closest(SKIP)) continue; const u = { id: units.length, site, el: t, kind, step: 0, steps: 5, claim: null, parts: parts.map(p => t.querySelector(p)).filter(Boolean), state: 'built', near: false, job: null, plot: null, bars: [], atoms: [], todo: null, plotted: false, crew: [], layers: layersIn(t), counted: 0, master: null, prev: null, copy: null }; if (!TEXT.has(kind)) { const sig = t.tagName + t.className + [...t.children].map(c => c.tagName), last = seen.get(sig); if (last) { u.prev = last; u.master = last.master || last; } seen.set(sig, u); } units.push(u); byEl.set(t, u); site.units.push(u); } }
@@ -437,10 +435,12 @@ async function start() {
   rail.addEventListener('click', (e) => { const f = e.target.closest('.crew-bot'); if (!f) return; f.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); f.style.pointerEvents = ''; under?.click(); });   // a click goes through to the page
   document.body.append(yard); document.body.append(rail);
   root.style.setProperty('--crew-frame', FRAME + 'px'); align(); rail.append(plank); TEAM.forEach((r, i) => team.push(figure(r, i))); boss = figure('supervisor', TEAM.length); crew = [...team, boss];
-  root.classList.add('crew-on'); setInterval(keep, 100); const vh = innerHeight, late = !covered;
-  for (const u of units) { if (saved.includes(u.id) || mode === 'live') { u.state = mode === 'live' ? 'settled' : 'built'; u.counted = u.layers; continue; } const r = u.el.getBoundingClientRect(); if (r.bottom < 0 || (late && r.top < vh)) { u.counted = u.layers; continue; } if (u.kind === 'portrait' && u.el.querySelector('img') && !u.el.querySelector('img').complete) { u.counted = u.layers; continue; } u.state = 'pending'; hide(u); }   // a portrait still loading stays as it is: holding it back would hold back the largest paint
-  sign.hidden = false; paint(); progress(); away(); if (mode === 'build') boss.say('Supervising');
-  if (units.every(isDone)) { finished = true; plank.hidden = true; crew.forEach(b => { b.el.hidden = true; b.gone = true; b.state = 'away'; }); }
+  root.classList.add('crew-on'); setInterval(keep,100);
+  for(const unit of units){
+    unit.state='pending';
+    hide(unit);
+  }
+  paint(); roll(); sign.hidden=false; away(); boss.say('Supervising');
   sign.addEventListener('click', () => setMode(mode === 'build' ? 'live' : 'build'));   // the whole sign is the switch; the switch inside it carries the keyboard and the state for assistive tech, and its click arrives here too
   new MutationObserver(away).observe(head, { attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', align); wide.addEventListener('change', progress);
@@ -452,7 +452,7 @@ async function start() {
   addEventListener('scroll', () => { const now = performance.now(), dt = now - lastT > 200 ? 16 : Math.max(1, now - lastT); flow = flow * .5 + Math.abs(scrollY - lastY) / dt * .5; lastY = scrollY; lastT = now; if (mode === 'build' && !finished) setGear(flow < .1 ? 1 : Math.min(12, Math.round(1 + flow * 1.5)));
     clearTimeout(calmT); calmT = setTimeout(calm, 120); sweepT = sweepT || setTimeout(() => { sweepT = 0; sweep(); }, 90); }, { passive: true });   // read during a long scroll too, so the crew keeps up with the visitor
   const go = () => { covered = false; if (fresh) toTop(); observe(); };   // the top again as the cover lifts: unseen, and whatever the browser did under it is undone
-  if (covered && !window.__pxLifted) { document.addEventListener('px-lift', go, { once: true }); setTimeout(() => { if (covered) go(); }, 3000); } else go();
+  if (covered && !window.__pxLifted) { document.addEventListener('px-lift', go, { once: true }); setTimeout(() => { if (covered) go(); }, 3000); } else requestAnimationFrame(()=>requestAnimationFrame(go));
   window.__crew = () => ({ trail: trail.slice(), repeats: units.filter(u => u.master).length, marks: document.querySelectorAll('.crew-crop, .crew-note, .crew-rule, .crew-ring').length, mode, total, built: actual, units: units.length, done: units.filter(isDone).length, waiting: document.querySelectorAll('.crew-wait').length, figures: crew.filter(b => !b.el.hidden).length, onScreen: crew.filter(b => !b.el.hidden && onScreen(b.el)).length, inYard: crew.filter(b => b.inYard).length, queue: queue.length, reviewing, boss: { inYard: boss.inYard, docked: boss.docked, onScreen: onScreen(boss.el), x: Math.round(boss.x), y: Math.round(boss.inYard ? boss.y - scrollY : boss.y) }, states: units.map(u => u.state) });
 }
 export const ready = start().catch(fail);
