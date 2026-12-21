@@ -20,3 +20,7 @@ Original editorial design inspired by creative coding and cinematic case-study s
 
 ## QA
 See TEST-REPORT.md. Local sandbox blocked HTTP port binding and Chromium process startup. Full visual device tests and Lighthouse require running the app on a normal development machine. 
+
+## Reference recreation update
+The second version uses full-viewport, edge-to-edge case studies and a grainy procedural motion field, minimal navigation, large type and original project-specific visuals.
+Run `node replay.mjs` to create a standalone source viewer at dist/code-replay.html. It plays actual source at 30, 35 or 40 WPM, with pause and show-full-file controls. The playback is not a recording of live authoring.

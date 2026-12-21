@@ -1,12 +1,8 @@
-# Validation report — 21 Dec 2026
-- Production static build: PASS
+# Portfolio 2 — Reference recreation validation
+- Static production build: PASS
 - JavaScript syntax: PASS
-- Unique IDs and internal anchors: PASS
-- Relative asset references: PASS
-- Case-study button mapping: PASS
-- Standalone offline document generation: PASS
-- Responsive CSS includes breakpoints at 900px and 600px; reduced motion and WebGL fallback included.
-- Local preview server: BLOCKED (sandbox denies binding localhost).
-- Playwright launch: BLOCKED (macOS sandbox denies Chromium process registration).
-- In-app browser reference: inspected hero, scroll, showcase and capabilities sections.
-- Requested 9 viewport visual checks, runtime shader compilation, Lighthouse scores, frame-rate and live link checks: NOT VERIFIED. No scores are claimed.
+- Unique IDs, internal links, assets, case-study mappings: PASS
+- Offline HTML generation: PASS
+- Code replay generator: PASS; source files are embedded, with 30/35/40 WPM settings, pause and full-file controls.
+- The reference-inspired version uses original, illustrated project imagery rather than the studio's client assets; verified project content is retained.
+- Browser runtime and exact pixel-level comparison, WebGL FPS and mobile device testing: not verified locally (prior environment blocked preview ports and Chromium launch).
