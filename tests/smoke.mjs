@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {readFile,access} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {projects} from '../src/projects.js';
+for(const f of ['src/main.js','src/field.js','src/projects.js','build.mjs','server.mjs','standalone.mjs'])execFileSync(process.execPath,['--check',f]);
+execFileSync(process.execPath,['build.mjs']);execFileSync(process.execPath,['standalone.mjs']);
+const html=await readFile('dist/index.html','utf8');const standalone=await readFile('dist/portfolio.html','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size,'unique ids');
+for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(id),id);
+for(const [,path] of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g))await access('dist/'+path);
+for(const [,key] of html.matchAll(/data-open="([^"]+)"/g))assert.ok(projects[key],key);
+assert.equal(Object.keys(projects).length,3);assert.ok(!standalone.includes('src="./src/main.js"'));assert.ok(standalone.includes('function startField('));assert.ok(standalone.includes('data:text/plain;charset=utf-8,'));
+console.log('PASS: JavaScript syntax, clean build, unique IDs, anchor targets, local assets, case mappings, offline preview.');

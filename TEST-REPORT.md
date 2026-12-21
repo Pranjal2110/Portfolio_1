@@ -1,0 +1,12 @@
+# Validation report — 21 Dec 2026
+- Production static build: PASS
+- JavaScript syntax: PASS
+- Unique IDs and internal anchors: PASS
+- Relative asset references: PASS
+- Case-study button mapping: PASS
+- Standalone offline document generation: PASS
+- Responsive CSS includes breakpoints at 900px and 600px; reduced motion and WebGL fallback included.
+- Local preview server: BLOCKED (sandbox denies binding localhost).
+- Playwright launch: BLOCKED (macOS sandbox denies Chromium process registration).
+- In-app browser reference: inspected hero, scroll, showcase and capabilities sections.
+- Requested 9 viewport visual checks, runtime shader compilation, Lighthouse scores, frame-rate and live link checks: NOT VERIFIED. No scores are claimed.

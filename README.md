@@ -1,13 +1,22 @@
-# Pranjal’s portfolio
+# Pranjal Srivastav — Portfolio 2
+Original editorial design inspired by creative coding and cinematic case-study storytelling. Built with semantic HTML, modular CSS, vanilla JavaScript and an original WebGL signed-distance-field shader. No production dependencies.
 
-Edit [dist/content.js](dist/content.js) to change profile details, project links and case studies, room descriptions, credentials, experience and contact destinations. Add approved images to `dist/assets/` and set their paths in the content file. Update the home metadata in `dist/index.html` when changing the name or positioning.
+## Run
+- `npm run dev` (port 4173)
+- `npm run build` creates deployable dist.
+- `npm run preview` serves the built files.
+- `node standalone.mjs` produces dist/portfolio.html for direct offline viewing.
+- `npm test` runs source and static build smoke checks.
+- Vercel: import this branch, root directory repository root, use configured build and output. Set SITE_URL to your actual deployment URL to emit canonical URL and sitemap. No fake deployment domain is supplied.
 
-## Preview and deploy
+## Update
+- Edit index.html for bio, contact destinations, projects, and homepage content.
+- Edit src/projects.js for case-study details and source links.
+- Edit public/profile.txt, replacing it with an approved résumé when available.
+- Edit src/style.css for design; src/field.js contains the original shader; src/main.js manages UI interactions.
+- Project art is an original architectural illustration, not a screenshot of the applications.
+- No private email, personal contact details, formal education, credentials, or live deployment URLs were invented.
+- Project summaries are based on documented GitHub readmes and merged PRs, checked 21 Dec 2026. Team project credit is explicit.
 
-Run `node build.mjs` from this directory to regenerate the static case-study and World routes. Start a local preview with `python3 -m http.server 4173 --directory dist`, then open http://127.0.0.1:4173. Publish `dist/` to a static host that supports directory index files. Sites configuration is in `.openai/hosting.json`. Deployments are private by default.
-
-## Inputs still needed
-
-Role and location, approved portrait, personal bio and story, project screenshots and missing case-study details or outcomes, employment and education, testimonials, credentials, personal collections, résumé, email, LinkedIn, and mentoring and call-booking destinations.
-
-GitHub supplies the documented project facts. Repository entries with sparse documentation use visible placeholders. The hero is original voxel artwork, and the World is a full-screen guided voxel tour with 24 stops, camera controls, a room map, and direct room links. The contact layout uses configured booking and résumé destinations when provided.
+## QA
+See TEST-REPORT.md. Local sandbox blocked HTTP port binding and Chromium process startup. Full visual device tests and Lighthouse require running the app on a normal development machine. 
