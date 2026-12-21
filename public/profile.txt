@@ -1,0 +1,20 @@
+PRANJAL SRIVASTAV — DEVELOPER PROFILE
+GitHub: https://github.com/Pranjal2110
+
+Focus: software development, full-stack web applications, retrieval-augmented AI and open source.
+
+Selected academic projects
+HR Policy Assistant: Python, ChromaDB, LangChain, FastAPI
+https://github.com/Pranjal2110/Mid_Sem_GenAI
+Campus Advisor: Python, Sentence Transformers, ChromaDB, Gemini
+https://github.com/Pranjal2110/Biweekly_GENAI-2
+Eventify: team MERN application; frontend authentication and registration contributions
+https://github.com/anjalimishra-0007/Ass-4-Event-Management-System/pull/9
+https://github.com/anjalimishra-0007/Ass-4-Event-Management-System/pull/10
+
+Selected merged open-source contributions
+https://github.com/argoproj/argo-cd/pull/31853
+https://github.com/tonydzi/claw-consensus/pull/24
+https://github.com/tonydzi/claw-consensus/pull/23
+
+This is a project-based profile summary, not a verified formal résumé.
